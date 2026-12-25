@@ -83,7 +83,7 @@ I dati reali della pizzeria non erano disponibili, quindi alcuni valori sono **s
 - [x] Instagram (@losfiziodro) e Facebook
 - [x] Privacy riscritta su misura (niente account, moduli o statistiche; un solo cookie tecnico per la lingua)
 - [x] Impresa: Ishmaku Sauela (Registro Imprese, Piazza Repubblica 15, Dro)
-- [ ] Partita IVA (`legal.vatNumber` in `src/data/site.ts`): obbligatoria per legge, compare in fondo alla pagina e nella privacy
+- [x] Partita IVA 02461210227 (`legal.vatNumber` in `src/data/site.ts`): compare in fondo alla pagina e nella privacy
 
 ### Ordini e prenotazioni
 

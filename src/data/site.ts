@@ -31,13 +31,13 @@ export const site = {
 
   /**
    * Dati legali dell'attività, obbligatori sul sito di un'impresa in Italia.
-   * Compaiono nel fondo pagina e nella privacy. Lasciali vuoti per nasconderli. DA COMPLETARE
+   * Compaiono nel fondo pagina e nella privacy. Lasciali vuoti per nasconderli.
    */
   legal: {
     /** Nome dell'impresa come risulta dal Registro Imprese (Camera di Commercio di Trento) */
     companyName: "Ishmaku Sauela",
     /** Partita IVA, es. "01234567890" */
-    vatNumber: "",
+    vatNumber: "02461210227",
   },
   /** Indirizzo del sito (SEO, sitemap, anteprime social). Dominio principale: www.losfiziodro.it (Register.it); losfiziodro.it rimanda qui. */
   url: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL, "https://www.losfiziodro.it"),
