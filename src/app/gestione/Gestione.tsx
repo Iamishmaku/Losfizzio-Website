@@ -19,7 +19,10 @@ interface Props {
   initial: GestioneData;
   categories: Category[];
   configured: boolean;
-  qr: { menu: { url: string; label: string; svg: string }; review: { url: string; svg: string } | null };
+  qr: {
+    menu: { url: string; label: string; svg: string; file: string };
+    review: { url: string; svg: string; file: string } | null;
+  };
   phone: string;
 }
 
@@ -420,11 +423,15 @@ function QrCards({ qr, phone }: Pick<Props, "qr" | "phone">) {
           <Button type="button" icon={<Printer />} onClick={() => window.print()}>
             Stampa i cartelli
           </Button>
-          <Button href={download(qr.menu.svg)} variant="secondary" download="lo-sfizio-qr-menu.svg">
+          <Button href={download(qr.menu.file)} variant="secondary" download="lo-sfizio-qr-menu.svg">
             Scarica QR menu
           </Button>
           {qr.review && (
-            <Button href={download(qr.review.svg)} variant="secondary" download="lo-sfizio-qr-recensione.svg">
+            <Button
+              href={download(qr.review.file)}
+              variant="secondary"
+              download="lo-sfizio-qr-recensione.svg"
+            >
               Scarica QR recensione
             </Button>
           )}
