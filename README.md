@@ -31,7 +31,7 @@ Serve Node.js 20.9 o superiore.
 
 ## Chiusure straordinarie
 
-Per ferie o chiusure, aggiungi le date in `closures` in `src/data/site.ts` (formato `AAAA-MM-GG`, estremi inclusi).
+Per ferie o chiusure, aggiungi le date dalla pagina `/gestione` oppure in `closures` in `src/data/gestione.json` (formato `AAAA-MM-GG`, estremi inclusi).
 Durante la chiusura il sito mostra un avviso su tutte le pagine, il badge "Chiuso · riapre …" e un riquadro negli orari;
 il giorno della riapertura gli avvisi spariscono da soli.
 
