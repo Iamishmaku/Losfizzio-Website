@@ -35,6 +35,25 @@ Per ferie o chiusure, aggiungi le date in `closures` in `src/data/site.ts` (form
 Durante la chiusura il sito mostra un avviso su tutte le pagine, il badge "Chiuso · riapre …" e un riquadro negli orari;
 il giorno della riapertura gli avvisi spariscono da soli.
 
+## Pagina di gestione (/gestione)
+
+Pagina riservata al titolare (non indicizzata) per cambiare **chiusure, orari, prezzi e piatti disponibili**
+e stampare i **cartelli con il QR code** del menu e delle recensioni.
+
+- I dati modificabili stanno in `src/data/gestione.json`; il resto del menu resta in `src/data/menu.ts`.
+- "Salva e pubblica" scrive `gestione.json` su GitHub e Vercel ripubblica il sito da solo (1–2 minuti).
+- Per attivare il salvataggio servono, su Vercel → Settings → Environment Variables:
+  - `GESTIONE_PASSWORD`: la password della pagina;
+  - `GESTIONE_GITHUB_TOKEN`: token GitHub fine-grained con **Contents: Read and write** solo su questo repository;
+  - `GESTIONE_BRANCH` (facoltativo): il ramo da aggiornare (di solito quello di produzione).
+- Senza queste impostazioni la pagina funziona in **modalità prova**: si può provare tutto, ma non salva.
+
+## Allergeni
+
+Gli allergeni di ogni piatto sono in `src/data/allergens.ts` (i 14 del Regolamento UE 1169/2011).
+La prima versione è ricavata solo dagli ingredienti scritti nel menu: va controllata con la pizzeria
+(impasti, salse, salumi, fritture). Finché `allergensVerified` è `false`, il menu mostra l'avviso "versione di prova".
+
 ## Pagina 404
 
 Ogni indirizzo inesistente porta a `/404`. L'elenco delle pagine esistenti (home, menu, partners, privacy) è in `src/proxy.ts` (`PAGES`):

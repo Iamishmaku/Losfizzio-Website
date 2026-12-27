@@ -91,7 +91,11 @@ export function ClosureBanner() {
             <strong>{closure.title}</strong>
             <span>{closure.text}</span>
           </p>
-          <button className={styles.close} onClick={() => closure && dismissClosure(closure.id)} aria-label={dict.closure.close}>
+          <button
+            className={styles.close}
+            onClick={() => closure && dismissClosure(closure.id)}
+            aria-label={dict.closure.close}
+          >
             <X />
           </button>
         </motion.aside>

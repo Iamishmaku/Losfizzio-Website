@@ -7,6 +7,7 @@ import { Visit } from "@/components/sections/Visit";
 import { Faq } from "@/components/sections/Faq";
 import { Contact } from "@/components/sections/Contact";
 import { CtaBand } from "@/components/sections/CtaBand";
+import { Review } from "@/components/sections/Review";
 
 export default function HomePage() {
   return (
@@ -18,6 +19,7 @@ export default function HomePage() {
       <MenuPreview />
       <Visit />
       <Faq />
+      <Review />
       <Contact />
       <CtaBand />
     </>

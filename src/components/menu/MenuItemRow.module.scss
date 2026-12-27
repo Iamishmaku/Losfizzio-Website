@@ -10,7 +10,8 @@
     column-gap: 16px;
 
     .head,
-    .desc {
+    .desc,
+    .allergens {
       grid-column: 2;
     }
   }
@@ -92,4 +93,8 @@
   color: var(--c-ink-soft);
   font-size: rem(15.5);
   max-width: 60ch;
+}
+
+.allergens:empty {
+  display: none;
 }

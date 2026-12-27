@@ -132,7 +132,6 @@ export function Hero() {
                 />
               </motion.div>
             </motion.div>
-
           </div>
 
           <motion.div className={`${styles.float} ${styles.f1}`} style={{ y: leafY }}>

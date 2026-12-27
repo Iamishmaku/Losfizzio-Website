@@ -5,6 +5,8 @@
  * I testi tradotti (descrizioni, FAQ, ecc.) sono in src/i18n/dictionaries.
  */
 
+import { gestione } from "./gestione";
+
 export type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 
 export type Season = "winter" | "summer";
@@ -87,44 +89,13 @@ export const site = {
    * Chiusure straordinarie (ferie, lavori…), date "AAAA-MM-GG" a estremi inclusi.
    * Durante una chiusura il sito mostra un avviso e il badge "Chiuso · riapre …"; finita la chiusura gli avvisi spariscono da soli.
    */
-  closures: [] as { from: string; to: string }[],
+  closures: gestione.closures,
 
   /**
    * Orari di apertura (fuso orario Europe/Rome). Array vuoto = chiuso.
-   * Entrambi confermati dal titolare.
+   * Stanno in src/data/gestione.json, così si possono cambiare anche dalla pagina /gestione.
    */
-  hours: {
-    winter: {
-      mon: [
-        { open: "11:30", close: "14:00" },
-        { open: "17:30", close: "22:30" },
-      ],
-      tue: [
-        { open: "11:30", close: "14:00" },
-        { open: "17:30", close: "22:30" },
-      ],
-      wed: [], // mercoledì chiuso (solo in inverno)
-      thu: [
-        { open: "11:30", close: "14:00" },
-        { open: "17:30", close: "22:30" },
-      ],
-      fri: [
-        { open: "11:30", close: "14:00" },
-        { open: "17:30", close: "22:30" },
-      ],
-      sat: [{ open: "11:30", close: "22:30" }],
-      sun: [{ open: "11:30", close: "22:30" }],
-    },
-    summer: {
-      mon: [{ open: "11:30", close: "22:30" }],
-      tue: [{ open: "11:30", close: "22:30" }],
-      wed: [{ open: "11:30", close: "22:30" }],
-      thu: [{ open: "11:30", close: "22:30" }],
-      fri: [{ open: "11:30", close: "22:30" }],
-      sat: [{ open: "11:30", close: "22:30" }],
-      sun: [{ open: "11:30", close: "22:30" }],
-    },
-  } satisfies Record<Season, Record<DayKey, TimeSlot[]>>,
+  hours: gestione.hours,
 } as const;
 
 export const dayOrder: DayKey[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];

@@ -1,0 +1,12 @@
+/* Stampa dei cartelli QR dalla pagina /gestione: foglio A4 bianco */
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+}

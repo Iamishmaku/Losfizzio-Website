@@ -229,6 +229,12 @@ export const en: Dictionary = {
     text: "We'll bake it while you're on your way: stop by and pick it up hot and fresh.",
     menu: "Browse the menu",
   },
+  review: {
+    eyebrow: "Reviews",
+    title: "Did you enjoy the *pizza*?",
+    text: "Leave us a review on Google: it takes two minutes and helps other people discover Lo Sfizio.",
+    button: "Write a review",
+  },
   footer: {
     rights: "All rights reserved.",
     vat: "VAT",
@@ -263,6 +269,12 @@ export const en: Dictionary = {
     countOther: "{n} items",
     empty: "Nothing found. Try another ingredient!",
     reset: "Reset filters",
+    allergens: {
+      label: "Allergens",
+      legend:
+        "The icons under each dish show its main allergens. If you have any doubts or a severe allergy, always ask our staff.",
+      draft: "Test version: allergens still to be checked by the pizzeria.",
+    },
   },
   partnersPage: {
     eyebrow: "Friends & partners",

@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Bike, Clock, Globe, Mail, MapPin, Phone } from "lucide-react";
-import {
-  displayUrl,
-  instagramHandle,
-  partnerAddress,
-  partnerMapsLink,
-  partners,
-} from "@/data/partners";
+import { displayUrl, instagramHandle, partnerAddress, partnerMapsLink, partners } from "@/data/partners";
 import { site, telLink } from "@/data/site";
 import { locales, localePath, ogLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";

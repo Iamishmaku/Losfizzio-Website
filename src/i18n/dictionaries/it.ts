@@ -230,6 +230,12 @@ export const it = {
     text: "La prepariamo mentre arrivi: passi in pizzeria e la ritiri calda e fragrante.",
     menu: "Sfoglia il menu",
   },
+  review: {
+    eyebrow: "Recensioni",
+    title: "Ti è piaciuta la *pizza*?",
+    text: "Lasciaci una recensione su Google: bastano due minuti e aiuti altre persone a scoprire Lo Sfizio.",
+    button: "Scrivi una recensione",
+  },
   footer: {
     rights: "Tutti i diritti riservati.",
     vat: "P.IVA",
@@ -264,6 +270,12 @@ export const it = {
     countOther: "{n} proposte",
     empty: "Nessuna proposta trovata. Prova con un altro ingrediente!",
     reset: "Azzera i filtri",
+    allergens: {
+      label: "Allergeni",
+      legend:
+        "Le icone sotto ogni piatto indicano gli allergeni principali. Per dubbi o allergie gravi chiedi sempre al personale.",
+      draft: "Versione di prova: allergeni da verificare con la pizzeria.",
+    },
   },
   partnersPage: {
     eyebrow: "Amici e partner",
