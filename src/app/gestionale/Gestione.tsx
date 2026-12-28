@@ -485,9 +485,8 @@ function QrCards({ qr, phone }: Pick<Props, "qr" | "phone">) {
       <section className={`${styles.card} ${styles.noPrint}`}>
         <h1>QR code da stampare</h1>
         <p className={styles.help}>
-          Il QR del menu apre il sito nella lingua del telefono del cliente. Il PDF è un foglio A4 con 4
-          cartelli da ritagliare (2 menu e 2 recensione). Le immagini sono i singoli cartelli, da mandare a
-          chi stampa.
+          Il QR del menu apre il sito nella lingua del telefono del cliente. Si scaricano in PDF: il singolo
+          cartello (formato A6) da mandare a chi stampa, oppure un foglio A4 con 4 cartelli da ritagliare.
         </p>
         <div className={styles.qrActions}>
           <Button type="button" icon={<Printer />} onClick={() => window.print()}>
@@ -497,19 +496,19 @@ function QrCards({ qr, phone }: Pick<Props, "qr" | "phone">) {
             Scarica i 4 cartelli (PDF)
           </Button>
           <Button
-            href="/images/qr/cartello-menu.png"
+            href="/images/qr/cartello-menu.pdf"
             variant="secondary"
-            download="lo-sfizio-cartello-menu.png"
+            download="lo-sfizio-cartello-menu.pdf"
           >
-            Scarica cartello menu
+            Scarica cartello menu (PDF)
           </Button>
           {qr.review && (
             <Button
-              href="/images/qr/cartello-recensione.png"
+              href="/images/qr/cartello-recensione.pdf"
               variant="secondary"
-              download="lo-sfizio-cartello-recensione.png"
+              download="lo-sfizio-cartello-recensione.pdf"
             >
-              Scarica cartello recensione
+              Scarica cartello recensione (PDF)
             </Button>
           )}
         </div>
