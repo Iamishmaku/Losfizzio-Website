@@ -78,7 +78,8 @@ export interface MenuCategory {
 const T = "tomato";
 const M = "mozzarella";
 
-export const menu: MenuCategory[] = [
+/** Il menu come scritto qui sotto, senza le modifiche fatte dalla pagina /gestionale. */
+export const baseMenu: MenuCategory[] = [
   {
     id: "pizze",
     title: l("Pizze", "Pizzas", "Pizzen"),
@@ -981,7 +982,7 @@ export function formatPrice(price: number | undefined, locale: Locale) {
   return new Intl.NumberFormat(intlLocale[locale], { style: "currency", currency: "EUR" }).format(price);
 }
 
-export function getFeatured(): MenuItem[] {
-  const all = menu.flatMap((c) => c.items);
+export function getFeatured(categories: MenuCategory[]): MenuItem[] {
+  const all = categories.flatMap((c) => c.items);
   return featuredIds.map((id) => all.find((i) => i.id === id)).filter((i): i is MenuItem => Boolean(i));
 }

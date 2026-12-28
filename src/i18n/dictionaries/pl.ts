@@ -232,6 +232,12 @@ export const pl: Dictionary = {
     text: "Upieczemy ją, zanim dojdziesz: przyjdź i odbierz gorącą i chrupiącą.",
     menu: "Przeglądaj menu",
   },
+  review: {
+    eyebrow: "Opinie",
+    title: "Smakowała Ci *pizza*?",
+    text: "Zostaw nam opinię w Google: to tylko dwie minuty, a pomożesz innym odkryć Lo Sfizio.",
+    button: "Napisz opinię",
+  },
   footer: {
     rights: "Wszelkie prawa zastrzeżone.",
     vat: "NIP (P.IVA)",
@@ -266,6 +272,11 @@ export const pl: Dictionary = {
     countOther: "{n} pozycji",
     empty: "Nic nie znaleziono. Spróbuj innego składnika!",
     reset: "Wyczyść filtry",
+    allergens: {
+      label: "Alergeny",
+      legend:
+        "Ikony pod każdym daniem wskazują główne alergeny. W razie wątpliwości lub poważnej alergii zawsze zapytaj obsługę.",
+    },
   },
   partnersPage: {
     eyebrow: "Przyjaciele i partnerzy",

@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import clsx from "clsx";
 import { formatPrice, getFeatured } from "@/data/menu";
+import { useMenu } from "@/components/providers/LiveDataProvider";
+
 import { fmt } from "@/i18n/format";
 import { useI18n } from "@/i18n/I18nProvider";
 import { Rich } from "@/i18n/Rich";
@@ -14,11 +16,11 @@ import { DishVisual } from "@/components/ui/DishVisual";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import styles from "./Featured.module.scss";
 
-const pizzas = getFeatured();
-
 export function Featured() {
   const { locale, dict } = useI18n();
   const t = dict.featured;
+  const menu = useMenu();
+  const pizzas = useMemo(() => getFeatured(menu), [menu]);
   const [emblaRef, embla] = useEmblaCarousel({ loop: true, align: "start", skipSnaps: false }, [
     Autoplay({
       delay: 4500,

@@ -7,6 +7,7 @@ import { localePath } from "@/i18n/config";
 import { useI18n } from "@/i18n/I18nProvider";
 import { slotLines, weekHours } from "@/lib/hours";
 import { useSeason } from "@/lib/useSeason";
+import { useLiveData } from "@/components/providers/LiveDataProvider";
 import { BUILD_DATE } from "@/lib/build-date";
 import { Logo } from "@/components/ui/Logo";
 import { FacebookIcon, InstagramIcon, WhatsappIcon } from "@/components/ui/SocialIcons";
@@ -16,7 +17,7 @@ export function Footer() {
   const { locale, dict } = useI18n();
   const { instagram, facebook, googleReviews } = site.social;
   const season = useSeason();
-  const hours = weekHours(season);
+  const hours = weekHours(useLiveData(), season);
   const links = [
     { href: localePath(locale, "#about"), label: dict.nav.about },
     { href: localePath(locale, "/menu"), label: dict.nav.menu },

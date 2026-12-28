@@ -229,6 +229,12 @@ export const cs: Dictionary = {
     text: "Upečeme ji, než dorazíš: zastav se a vyzvedni si ji horkou a křupavou.",
     menu: "Prohlédnout menu",
   },
+  review: {
+    eyebrow: "Recenze",
+    title: "Chutnala ti *pizza*?",
+    text: "Napiš nám recenzi na Googlu: zabere to jen dvě minuty a pomůžeš dalším objevit Lo Sfizio.",
+    button: "Napsat recenzi",
+  },
   footer: {
     rights: "Všechna práva vyhrazena.",
     vat: "DIČ (P.IVA)",
@@ -263,6 +269,11 @@ export const cs: Dictionary = {
     countOther: "{n} položek",
     empty: "Nic jsme nenašli. Zkus jinou surovinu!",
     reset: "Zrušit filtry",
+    allergens: {
+      label: "Alergeny",
+      legend:
+        "Ikony pod každým jídlem označují hlavní alergeny. Máš-li pochybnosti nebo vážnou alergii, vždy se zeptej obsluhy.",
+    },
   },
   partnersPage: {
     eyebrow: "Přátelé a partneři",

@@ -230,6 +230,12 @@ export const de: Dictionary = {
     text: "Wir backen sie, während du unterwegs bist: Komm vorbei und hol sie heiß und knusprig ab.",
     menu: "Speisekarte ansehen",
   },
+  review: {
+    eyebrow: "Bewertungen",
+    title: "Hat dir die *Pizza* geschmeckt?",
+    text: "Hinterlass uns eine Bewertung auf Google: Es dauert nur zwei Minuten und hilft anderen, Lo Sfizio zu entdecken.",
+    button: "Bewertung schreiben",
+  },
   footer: {
     rights: "Alle Rechte vorbehalten.",
     vat: "USt-IdNr.",
@@ -264,6 +270,11 @@ export const de: Dictionary = {
     countOther: "{n} Gerichte",
     empty: "Nichts gefunden. Probier eine andere Zutat!",
     reset: "Filter zurücksetzen",
+    allergens: {
+      label: "Allergene",
+      legend:
+        "Die Symbole unter jedem Gericht zeigen die wichtigsten Allergene. Bei Fragen oder schweren Allergien frag bitte immer unser Personal.",
+    },
   },
   partnersPage: {
     eyebrow: "Freunde & Partner",

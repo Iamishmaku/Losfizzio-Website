@@ -5,6 +5,7 @@ import { fmt } from "@/i18n/format";
 import { Rich } from "@/i18n/Rich";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { alternates } from "@/lib/seo";
+import { AllergenLegend } from "@/components/menu/AllergenIcons";
 import { MenuExplorer } from "@/components/menu/MenuExplorer";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/Button";
@@ -49,6 +50,8 @@ export default async function MenuPage() {
             ))}
           </ul>
         </aside>
+
+        <AllergenLegend />
       </div>
     </div>
   );

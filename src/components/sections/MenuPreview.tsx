@@ -4,7 +4,7 @@ import { useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { menu } from "@/data/menu";
+import { useMenu } from "@/components/providers/LiveDataProvider";
 import { localePath } from "@/i18n/config";
 import { useI18n } from "@/i18n/I18nProvider";
 import { Rich } from "@/i18n/Rich";
@@ -18,6 +18,7 @@ const PREVIEW_COUNT = 6;
 export function MenuPreview() {
   const { locale, dict } = useI18n();
   const t = dict.menuPreview;
+  const menu = useMenu();
   const [tab, setTab] = useState(menu[0].id);
 
   return (

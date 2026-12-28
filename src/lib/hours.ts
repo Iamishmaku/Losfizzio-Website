@@ -1,4 +1,5 @@
 import { dayOrder, site, type DayKey, type Season, type TimeSlot } from "@/data/site";
+import type { Schedule } from "@/data/live";
 
 const TIME_ZONE = "Europe/Rome";
 
@@ -49,8 +50,8 @@ export function seasonOn(date = new Date()): Season {
 }
 
 /** Orari della settimana per una stagione. */
-export function weekHours(season: Season): Record<DayKey, readonly TimeSlot[]> {
-  return site.hours[season];
+export function weekHours(schedule: Schedule, season: Season): Record<DayKey, readonly TimeSlot[]> {
+  return schedule.hours[season];
 }
 
 /** Data a Roma nel formato "AAAA-MM-GG". */
@@ -86,15 +87,15 @@ export interface ActiveClosure {
 }
 
 /** Chiusura straordinaria in corso in una certa data, con giorno e ora di riapertura. */
-export function activeClosure(dateKey: string): ActiveClosure | null {
-  const closure = site.closures.find((c) => dateKey >= c.from && dateKey <= c.to);
+export function activeClosure(schedule: Schedule, dateKey: string): ActiveClosure | null {
+  const closure = schedule.closures.find((c) => dateKey >= c.from && dateKey <= c.to);
   if (!closure) return null;
   let key = closure.to;
   for (let i = 0; i < 30; i++) {
     key = nextDayKey(key);
-    if (site.closures.some((c) => key >= c.from && key <= c.to)) continue;
+    if (schedule.closures.some((c) => key >= c.from && key <= c.to)) continue;
     const noon = noonOf(key);
-    const slots = weekHours(seasonOn(noon))[nowInRome(noon).day];
+    const slots = weekHours(schedule, seasonOn(noon))[nowInRome(noon).day];
     if (slots.length) return { until: closure.to, reopenDate: key, reopenTime: slots[0].open };
   }
   return { until: closure.to, reopenDate: null, reopenTime: null };
@@ -114,12 +115,12 @@ export type OpenStatus =
   | { open: true; closesAt: string }
   | { open: false; opensAt: string | null; opensDay: DayKey | null; closure?: ActiveClosure };
 
-export function getOpenStatus(date = new Date()): OpenStatus {
-  const closure = activeClosure(dateKeyInRome(date));
+export function getOpenStatus(schedule: Schedule, date = new Date()): OpenStatus {
+  const closure = activeClosure(schedule, dateKeyInRome(date));
   if (closure) return { open: false, opensAt: closure.reopenTime, opensDay: null, closure };
 
   const { day, minutes } = nowInRome(date);
-  const hours = weekHours(seasonOn(date));
+  const hours = weekHours(schedule, seasonOn(date));
   const today = hours[day];
 
   const current = today.find((s) => minutes >= toMinutes(s.open) && minutes < toMinutes(s.close));
@@ -153,8 +154,8 @@ const schemaDay: Record<DayKey, string> = {
 };
 
 /** Orari della stagione in corso, per i dati strutturati di Google (calcolati quando il sito viene pubblicato). */
-export function openingHoursSpecification(date: Date) {
-  const hours = weekHours(seasonOn(date));
+export function openingHoursSpecification(schedule: Schedule, date: Date) {
+  const hours = weekHours(schedule, seasonOn(date));
   return dayOrder.flatMap((d) =>
     hours[d].map((s) => ({
       "@type": "OpeningHoursSpecification",
@@ -166,9 +167,9 @@ export function openingHoursSpecification(date: Date) {
 }
 
 /** Chiusure straordinarie per i dati strutturati di Google (giorni con apertura e chiusura alle 00:00). */
-export function specialClosuresSpecification(date: Date) {
+export function specialClosuresSpecification(schedule: Schedule, date: Date) {
   const today = dateKeyInRome(date);
-  return site.closures
+  return schedule.closures
     .filter((c) => c.to >= today)
     .map((c) => ({
       "@type": "OpeningHoursSpecification",

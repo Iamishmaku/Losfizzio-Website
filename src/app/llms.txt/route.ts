@@ -1,5 +1,7 @@
 import { dayOrder, fullAddress, site, type DayKey } from "@/data/site";
-import { formatPrice, menu } from "@/data/menu";
+import { formatPrice } from "@/data/menu";
+import { buildMenu, type LiveData } from "@/data/live";
+import { getLiveData } from "@/lib/live-server";
 import { partnerAddress, partners } from "@/data/partners";
 import { it } from "@/i18n/dictionaries/it";
 import { locales } from "@/i18n/config";
@@ -10,14 +12,15 @@ import { dateKeyInRome, slotLines, weekHours } from "@/lib/hours";
  * /llms.txt: descrizione del sito in Markdown per gli assistenti AI (standard llmstxt.org).
  * Generato dai dati del sito, quindi resta aggiornato da solo a ogni pubblicazione.
  */
-function hoursBlock(season: "winter" | "summer") {
-  const hours = weekHours(season);
+function hoursBlock(live: LiveData, season: "winter" | "summer") {
+  const hours = weekHours(live, season);
   return dayOrder
     .map((d: DayKey) => `- ${it.days[d]}: ${slotLines(hours[d], it.status.closed).join(", ")}`)
     .join("\n");
 }
 
-function build() {
+function build(live: LiveData) {
+  const menu = buildMenu(live);
   const url = site.url;
   const page = (path: string) => locales.map((l) => `[${l.toUpperCase()}](${url}/${l}${path})`).join(" · ");
   const fmtDate = (md: string) => {
@@ -25,7 +28,7 @@ function build() {
     return `${d}/${m}`;
   };
   const today = dateKeyInRome(BUILD_DATE);
-  const closures = site.closures
+  const closures = live.closures
     .filter((c) => c.to >= today)
     .map((c) => `- Chiusura straordinaria dal ${c.from} al ${c.to} (compresi)`)
     .join("\n");
@@ -88,11 +91,11 @@ Il sito è disponibile in italiano, inglese e tedesco.
 
 Orario estivo (dal ${fmtDate(site.summer.from)} al ${fmtDate(site.summer.to)}):
 
-${hoursBlock("summer")}
+${hoursBlock(live, "summer")}
 
 Orario invernale (il resto dell'anno):
 
-${hoursBlock("winter")}
+${hoursBlock(live, "winter")}
 ${closures ? `\n${closures}\n` : ""}
 ## Pagine
 
@@ -116,8 +119,8 @@ ${menuText}
 `;
 }
 
-export function GET() {
-  return new Response(build(), {
+export async function GET() {
+  return new Response(build(await getLiveData()), {
     headers: { "Content-Type": "text/markdown; charset=utf-8" },
   });
 }

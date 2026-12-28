@@ -1,0 +1,107 @@
+{
+  "_nota": "Valori di riserva: con Supabase collegato valgono i dati del database, che si cambiano dalla pagina /gestionale.",
+  "closures": [],
+  "hours": {
+    "winter": {
+      "mon": [
+        {
+          "open": "11:30",
+          "close": "14:00"
+        },
+        {
+          "open": "17:30",
+          "close": "22:30"
+        }
+      ],
+      "tue": [
+        {
+          "open": "11:30",
+          "close": "14:00"
+        },
+        {
+          "open": "17:30",
+          "close": "22:30"
+        }
+      ],
+      "wed": [],
+      "thu": [
+        {
+          "open": "11:30",
+          "close": "14:00"
+        },
+        {
+          "open": "17:30",
+          "close": "22:30"
+        }
+      ],
+      "fri": [
+        {
+          "open": "11:30",
+          "close": "14:00"
+        },
+        {
+          "open": "17:30",
+          "close": "22:30"
+        }
+      ],
+      "sat": [
+        {
+          "open": "11:30",
+          "close": "22:30"
+        }
+      ],
+      "sun": [
+        {
+          "open": "11:30",
+          "close": "22:30"
+        }
+      ]
+    },
+    "summer": {
+      "mon": [
+        {
+          "open": "11:30",
+          "close": "22:30"
+        }
+      ],
+      "tue": [
+        {
+          "open": "11:30",
+          "close": "22:30"
+        }
+      ],
+      "wed": [
+        {
+          "open": "11:30",
+          "close": "22:30"
+        }
+      ],
+      "thu": [
+        {
+          "open": "11:30",
+          "close": "22:30"
+        }
+      ],
+      "fri": [
+        {
+          "open": "11:30",
+          "close": "22:30"
+        }
+      ],
+      "sat": [
+        {
+          "open": "11:30",
+          "close": "22:30"
+        }
+      ],
+      "sun": [
+        {
+          "open": "11:30",
+          "close": "22:30"
+        }
+      ]
+    }
+  },
+  "prices": {},
+  "unavailable": []
+}

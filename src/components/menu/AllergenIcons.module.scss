@@ -1,0 +1,49 @@
+@use "../../styles/abstracts" as *;
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 4px;
+  font-size: rem(13);
+  color: var(--c-ink-soft);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    color: var(--c-tomato);
+    flex: none;
+  }
+}
+
+.legend {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 22px 24px;
+  border-radius: var(--radius);
+  background: var(--c-paper);
+  border: 1px solid var(--c-line);
+  color: var(--c-ink-soft);
+  font-size: rem(15);
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: rem(21);
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px 16px;
+    margin-top: 4px;
+  }
+}
