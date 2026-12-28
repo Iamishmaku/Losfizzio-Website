@@ -22,8 +22,8 @@ interface Category {
 interface Props {
   categories: Category[];
   qr: {
-    menu: { url: string; label: string; svg: string; file: string };
-    review: { url: string; svg: string; file: string } | null;
+    menu: { url: string; label: string; svg: string };
+    review: { url: string; svg: string } | null;
   };
   phone: string;
 }
@@ -480,7 +480,6 @@ function MenuEditor({
 }
 
 function QrCards({ qr, phone }: Pick<Props, "qr" | "phone">) {
-  const download = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   return (
     <>
       <section className={`${styles.card} ${styles.noPrint}`}>
@@ -495,14 +494,14 @@ function QrCards({ qr, phone }: Pick<Props, "qr" | "phone">) {
             Stampa i cartelli
           </Button>
           <Button href="/images/qr/cartelli-a4.pdf" variant="secondary" download="lo-sfizio-cartelli.pdf">
-            Scarica il PDF
+            Scarica i 4 cartelli (PDF)
           </Button>
           <Button
             href="/images/qr/cartello-menu.png"
             variant="secondary"
             download="lo-sfizio-cartello-menu.png"
           >
-            Cartello menu
+            Scarica cartello menu
           </Button>
           {qr.review && (
             <Button
@@ -510,28 +509,10 @@ function QrCards({ qr, phone }: Pick<Props, "qr" | "phone">) {
               variant="secondary"
               download="lo-sfizio-cartello-recensione.png"
             >
-              Cartello recensione
+              Scarica cartello recensione
             </Button>
           )}
         </div>
-        <p className={styles.help}>
-          Solo il codice, per cartoni o adesivi:{" "}
-          <a className={styles.codeLink} href={download(qr.menu.file)} download="lo-sfizio-qr-menu.svg">
-            QR menu
-          </a>
-          {qr.review && (
-            <>
-              {" · "}
-              <a
-                className={styles.codeLink}
-                href={download(qr.review.file)}
-                download="lo-sfizio-qr-recensione.svg"
-              >
-                QR recensione
-              </a>
-            </>
-          )}
-        </p>
       </section>
 
       <div className={styles.sheets}>
