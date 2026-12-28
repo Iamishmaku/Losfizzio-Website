@@ -13,6 +13,17 @@ async function rest<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+/** I piatti aggiunti: null se il database non ha ancora la tabella (così il sito si pubblica lo stesso). */
+async function restDishes(): Promise<LiveRows["dishes"]> {
+  const res = await fetch(
+    `${supabaseUrl}/rest/v1/custom_dishes?select=id,category,name,ingredients,extra,vegetarian,spicy&order=sort`,
+    { headers: { apikey: supabaseKey, Accept: "application/json" }, cache: "no-store" },
+  );
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Supabase custom_dishes: ${res.status} ${await res.text()}`);
+  return (await res.json()) as LiveRows["dishes"];
+}
+
 /**
  * Dati del titolare dal database, tenuti in cache finché non si salva dalla pagina /gestionale
  * (che chiama revalidateTag). Se il database non risponde la pubblicazione si ferma con un errore,
@@ -26,11 +37,12 @@ export async function getLiveData(): Promise<LiveData> {
   const local = localLiveData();
   if (!supabaseConfigured) return local;
 
-  const [items, hours, closures, settings] = await Promise.all([
+  const [items, hours, closures, settings, dishes] = await Promise.all([
     rest<LiveRows["items"]>("menu_items?select=id,price,available,allergens"),
     rest<LiveRows["hours"]>("opening_hours?select=season,day,slots"),
     rest<LiveRows["closures"]>("closures?select=date_from,date_to&order=date_from"),
     rest<LiveRows["settings"]>("settings?select=allergens_verified&id=eq.1"),
+    restDishes(),
   ]);
-  return liveFromRows({ items, hours, closures, settings }, local);
+  return liveFromRows({ items, hours, closures, settings, dishes }, local);
 }

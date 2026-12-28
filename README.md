@@ -38,7 +38,7 @@ il giorno della riapertura gli avvisi spariscono da soli.
 ## Pagina di gestione (/gestionale)
 
 Pagina riservata al titolare (non indicizzata) per cambiare **chiusure, orari, prezzi, piatti disponibili e
-allergeni** e stampare i **cartelli con il QR code** del menu e delle recensioni.
+allergeni**, aggiungere piatti e stampare i **cartelli con il QR code** del menu e delle recensioni.
 
 I dati stanno su **Supabase**; si entra con email e password, e modifica solo chi è nella tabella `admins`
 (lo controllano le regole del database, non solo la pagina). Senza Supabase la pagina è in **modalità prova**:
@@ -56,7 +56,9 @@ si può provare tutto ma non salva, e il sito usa i valori di `gestione.json`, `
    (la chiave "publishable" o "anon", **mai** la "secret"/"service_role"), poi Redeploy.
 
 Vercel chiama ogni giorno `/api/keepalive`, così il progetto Supabase gratuito non va in pausa.
-Nomi e descrizioni dei piatti (con le traduzioni) restano in `src/data/menu.ts`: un piatto nuovo si aggiunge lì.
+I piatti nuovi si aggiungono da `/gestionale` ("Aggiungi un piatto"), scegliendo gli ingredienti già tradotti di
+`src/data/ingredients.ts`. I piatti del menu originale (nomi, descrizioni, traduzioni) restano in `src/data/menu.ts`.
+Dopo un aggiornamento di `supabase/schema.sql` basta rieseguirlo tutto nel SQL Editor: non cancella i dati.
 `supabase/seed.sql` si rigenera con `npx tsx scripts/supabase-seed.ts > supabase/seed.sql`.
 
 I cartelli scaricabili (`public/images/qr`) vanno rigenerati con `node scripts/cartelli.js` se cambiano

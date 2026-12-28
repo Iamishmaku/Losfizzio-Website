@@ -11,6 +11,7 @@ import { supabaseConfigured } from "@/lib/supabase-config";
 import { LogoMark } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
 import { Access } from "./Access";
+import { DishForm, type DishValues } from "./DishForm";
 import styles from "./Gestione.module.scss";
 
 interface Category {
@@ -355,7 +356,33 @@ function MenuEditor({
 }: Editor & { saved: LiveData; categories: Category[] }) {
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
+  // "new" = sto aggiungendo un piatto, un id = lo sto modificando
+  const [editing, setEditing] = useState<string | null>(null);
   const q = query.trim().toLowerCase();
+  const titles = Object.fromEntries(categories.map((c) => [c.id, c.title]));
+  const edited = data.dishes.find((d) => d.id === editing);
+
+  function saveDish({ dish, price, allergens }: DishValues) {
+    update((d) => {
+      const at = d.dishes.findIndex((x) => x.id === dish.id);
+      if (at >= 0) d.dishes[at] = dish;
+      else d.dishes.push(dish);
+      d.prices[dish.id] = price;
+      d.allergens[dish.id] = allergens;
+    });
+    setEditing(null);
+  }
+
+  function removeDish(id: string, name: string) {
+    if (!window.confirm(`Eliminare "${name}" dal menu?`)) return;
+    update((d) => {
+      d.dishes = d.dishes.filter((x) => x.id !== id);
+      d.unavailable = d.unavailable.filter((x) => x !== id);
+      delete d.prices[id];
+      delete d.allergens[id];
+    });
+    if (editing === id) setEditing(null);
+  }
 
   function setPrice(id: string, input: HTMLInputElement) {
     const raw = input.value.trim();
@@ -376,6 +403,32 @@ function MenuEditor({
         Cambia un prezzo o togli la spunta a un piatto che non c&apos;è: sparisce dal menu del sito. Prezzo
         vuoto = &quot;Prezzo su richiesta&quot;. Con &quot;Allergeni&quot; scegli cosa contiene ogni piatto.
       </p>
+      {!data.dishesReady ? (
+        <p className={styles.notice}>
+          Per <strong>aggiungere piatti nuovi</strong> serve un aggiornamento del database: esegui di nuovo il
+          file <code>schema.sql</code> in Supabase → SQL Editor, poi ricarica questa pagina.
+        </p>
+      ) : editing === null ? (
+        <Button type="button" icon={<Plus />} onClick={() => setEditing("new")}>
+          Aggiungi un piatto
+        </Button>
+      ) : (
+        <DishForm
+          key={editing}
+          initial={
+            edited
+              ? {
+                  dish: edited,
+                  price: data.prices[edited.id] ?? null,
+                  allergens: data.allergens[edited.id] ?? [],
+                }
+              : null
+          }
+          categoryTitles={titles}
+          onSubmit={saveDish}
+          onCancel={() => setEditing(null)}
+        />
+      )}
       <label className={styles.verified}>
         <input
           type="checkbox"
@@ -394,7 +447,10 @@ function MenuEditor({
         onChange={(e) => setQuery(e.target.value)}
       />
       {categories.map((c) => {
-        const items = c.items.filter((i) => !q || i.name.toLowerCase().includes(q));
+        const added = data.dishes.filter((d) => d.category === c.id);
+        const items = [...c.items, ...added.map((d) => ({ id: d.id, name: d.name }))].filter(
+          (i) => !q || i.name.toLowerCase().includes(q),
+        );
         if (!items.length) return null;
         return (
           <div key={c.id} className={styles.category}>
@@ -406,6 +462,7 @@ function MenuEditor({
                 const available = !data.unavailable.includes(i.id);
                 const allergens = data.allergens[i.id] ?? [];
                 const open = openId === i.id;
+                const custom = added.some((d) => d.id === i.id);
                 return (
                   <li key={i.id} data-off={available ? undefined : ""}>
                     <label className={styles.check}>
@@ -424,16 +481,41 @@ function MenuEditor({
                     </label>
                     <div className={styles.dish}>
                       <span>{i.name}</span>
-                      <button
-                        type="button"
-                        className={styles.linkBtn}
-                        aria-expanded={open}
-                        onClick={() => setOpenId(open ? null : i.id)}
-                      >
-                        Allergeni ({allergens.length})
-                      </button>
+                      <div className={styles.dishLinks}>
+                        <button
+                          type="button"
+                          className={styles.linkBtn}
+                          aria-expanded={open}
+                          onClick={() => setOpenId(open ? null : i.id)}
+                        >
+                          Allergeni ({allergens.length})
+                        </button>
+                        {custom && (
+                          <>
+                            <button
+                              type="button"
+                              className={styles.linkBtn}
+                              aria-label={`Modifica ${i.name}`}
+                              onClick={() => {
+                                setEditing(i.id);
+                                window.scrollTo({ top: 0, behavior: "smooth" });
+                              }}
+                            >
+                              Modifica
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.linkBtn}
+                              aria-label={`Elimina ${i.name}`}
+                              onClick={() => removeDish(i.id, i.name)}
+                            >
+                              Elimina
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </div>
-                    {price !== before && before !== null && <s className={styles.old}>{euro(before)}</s>}
+                    {price !== before && before != null && <s className={styles.old}>{euro(before)}</s>}
                     <label className={styles.price}>
                       <input
                         key={`${i.id}-${price}`}

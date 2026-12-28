@@ -62,6 +62,18 @@ create table if not exists public.settings (
   updated_at timestamptz not null default now()
 );
 
+-- Piatti aggiunti dal gestionale (prezzo, disponibilità e allergeni stanno in menu_items, come per gli altri).
+create table if not exists public.custom_dishes (
+  id text primary key check (id ~ '^x-[a-z0-9-]{1,60}$'),
+  category text not null check (category in ('pizze', 'primi', 'insalate', 'piadine', 'extra')),
+  name text not null check (char_length(btrim(name)) between 1 and 60),
+  ingredients text[] not null default '{}' check (cardinality(ingredients) <= 30),
+  extra text not null default '' check (char_length(extra) <= 200),
+  vegetarian boolean not null default false,
+  spicy boolean not null default false,
+  sort integer not null default 0
+);
+
 -- Chi può modificare: email degli account autorizzati.
 create table if not exists public.admins (
   email text primary key check (email = lower(email))
@@ -87,11 +99,14 @@ alter table public.opening_hours enable row level security;
 alter table public.closures enable row level security;
 alter table public.settings enable row level security;
 alter table public.admins enable row level security;
+alter table public.custom_dishes enable row level security;
 
 drop policy if exists "lettura pubblica" on public.menu_items;
 drop policy if exists "lettura pubblica" on public.opening_hours;
 drop policy if exists "lettura pubblica" on public.closures;
 drop policy if exists "lettura pubblica" on public.settings;
+drop policy if exists "lettura pubblica" on public.custom_dishes;
+create policy "lettura pubblica" on public.custom_dishes for select to anon, authenticated using (true);
 create policy "lettura pubblica" on public.menu_items for select to anon, authenticated using (true);
 create policy "lettura pubblica" on public.opening_hours for select to anon, authenticated using (true);
 create policy "lettura pubblica" on public.closures for select to anon, authenticated using (true);
@@ -101,6 +116,9 @@ drop policy if exists "modifica admin" on public.menu_items;
 drop policy if exists "modifica admin" on public.opening_hours;
 drop policy if exists "modifica admin" on public.closures;
 drop policy if exists "modifica admin" on public.settings;
+drop policy if exists "modifica admin" on public.custom_dishes;
+create policy "modifica admin" on public.custom_dishes for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
 create policy "modifica admin" on public.menu_items for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 create policy "modifica admin" on public.opening_hours for all to authenticated
@@ -111,10 +129,12 @@ create policy "modifica admin" on public.settings for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
 -- Permessi minimi: lettura per tutti, scrittura solo per chi ha fatto l'accesso (e poi filtrata dalle regole qui sopra).
-revoke all on public.menu_items, public.opening_hours, public.closures, public.settings, public.admins
-  from anon, authenticated;
-grant select on public.menu_items, public.opening_hours, public.closures, public.settings to anon, authenticated;
-grant insert, update, delete on public.menu_items, public.opening_hours, public.closures, public.settings to authenticated;
+revoke all on public.menu_items, public.opening_hours, public.closures, public.settings, public.admins,
+  public.custom_dishes from anon, authenticated;
+grant select on public.menu_items, public.opening_hours, public.closures, public.settings, public.custom_dishes
+  to anon, authenticated;
+grant insert, update, delete on public.menu_items, public.opening_hours, public.closures, public.settings,
+  public.custom_dishes to authenticated;
 grant select on public.admins to authenticated;
 
 -- Ognuno vede solo se stesso nella lista admin (serve alla pagina per sapere se puoi modificare).
@@ -156,6 +176,25 @@ begin
   select s.key, d.key, d.value
   from jsonb_each(coalesce(p -> 'hours', '{}')) s, jsonb_each(s.value) d
   on conflict (season, day) do update set slots = excluded.slots;
+
+  -- Piatti aggiunti: solo se la pagina li ha inviati
+  if p ? 'dishes' then
+    delete from public.custom_dishes where id is not null;
+    insert into public.custom_dishes (id, category, name, ingredients, extra, vegetarian, spicy, sort)
+    select
+      x ->> 'id',
+      x ->> 'category',
+      x ->> 'name',
+      coalesce(array(select jsonb_array_elements_text(x -> 'ingredients')), '{}'),
+      coalesce(x ->> 'extra', ''),
+      coalesce((x ->> 'vegetarian')::boolean, false),
+      coalesce((x ->> 'spicy')::boolean, false),
+      n::integer
+    from jsonb_array_elements(p -> 'dishes') with ordinality as t(x, n);
+    -- via prezzo e allergeni dei piatti eliminati
+    delete from public.menu_items m
+    where m.id like 'x-%' and not exists (select 1 from public.custom_dishes d where d.id = m.id);
+  end if;
 
   delete from public.closures where id > 0;
   insert into public.closures (date_from, date_to)

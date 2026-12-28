@@ -182,18 +182,23 @@ async function load(): Promise<Loaded> {
   if (admin.error) return { kind: "error" };
   if (!admin.data) return { kind: "denied" };
 
-  const [items, hours, closures, settings] = await Promise.all([
+  const [items, hours, closures, settings, dishes] = await Promise.all([
     db.from("menu_items").select("id,price,available,allergens"),
     db.from("opening_hours").select("season,day,slots"),
     db.from("closures").select("date_from,date_to").order("date_from"),
     db.from("settings").select("allergens_verified").eq("id", 1),
+    db.from("custom_dishes").select("id,category,name,ingredients,extra,vegetarian,spicy").order("sort"),
   ]);
   if (items.error || hours.error || closures.error || settings.error) return { kind: "error" };
+  // Tabella non ancora creata (schema.sql da rieseguire): il resto del gestionale funziona lo stesso
+  const noDishes = dishes.error?.code === "PGRST205" || dishes.error?.code === "42P01";
+  if (dishes.error && !noDishes) return { kind: "error" };
   const rows = {
     items: items.data,
     hours: hours.data,
     closures: closures.data,
     settings: settings.data,
+    dishes: noDishes ? null : dishes.data,
   } as LiveRows;
   return { kind: "ready", data: liveFromRows(rows) };
 }

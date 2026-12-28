@@ -32,7 +32,8 @@ export async function POST(request: Request) {
   const d = checked.data;
 
   const payload = {
-    items: [...ids].map((id) => ({
+    ...(d.dishesReady ? { dishes: d.dishes } : {}),
+    items: [...ids, ...d.dishes.map((x) => x.id)].map((id) => ({
       id,
       price: d.prices[id] ?? null,
       available: !d.unavailable.includes(id),

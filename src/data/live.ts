@@ -3,6 +3,7 @@ import { baseMenu, type MenuCategory } from "./menu";
 import { allergenKeys, allergensOf, type Allergen } from "./allergens";
 import { dayOrder } from "./site";
 import { gestione } from "./gestione";
+import { dishToMenuItem, validateDishes, type CustomDish } from "./dishes";
 
 /**
  * Dati che il titolare cambia dalla pagina /gestionale: stanno nel database Supabase.
@@ -22,6 +23,10 @@ export interface LiveData extends Schedule {
   allergens: Record<string, Allergen[]>;
   /** Finché è false gli allergeni non compaiono sul sito. */
   allergensVerified: boolean;
+  /** Piatti aggiunti dal gestionale. */
+  dishes: CustomDish[];
+  /** False se il database non ha ancora la tabella dei piatti aggiunti (supabase/schema.sql da rieseguire). */
+  dishesReady: boolean;
 }
 
 /** Valori scritti nel codice: usati senza Supabase, o per i piatti che nel database non ci sono ancora. */
@@ -36,6 +41,8 @@ export function localLiveData(): LiveData {
     unavailable: gestione.unavailable,
     allergens: Object.fromEntries(items.map((i) => [i.id, allergensOf(i.id)])),
     allergensVerified: false,
+    dishes: [],
+    dishesReady: true,
   };
 }
 
@@ -44,7 +51,7 @@ export function buildMenu(live: LiveData): MenuCategory[] {
   return baseMenu
     .map((c) => ({
       ...c,
-      items: c.items
+      items: [...c.items, ...live.dishes.filter((d) => d.category === c.id).map(dishToMenuItem)]
         .filter((i) => !live.unavailable.includes(i.id))
         .map((i) => (i.id in live.prices ? { ...i, price: live.prices[i.id] ?? undefined } : i)),
     }))
@@ -57,6 +64,8 @@ export interface LiveRows {
   hours: { season: string; day: string; slots: TimeSlot[] }[];
   closures: { date_from: string; date_to: string }[];
   settings: { allergens_verified: boolean }[];
+  /** null = la tabella non esiste ancora nel database. */
+  dishes: CustomDish[] | null;
 }
 
 /** Unisce i dati del database a quelli del codice (i piatti che nel database mancano tengono i valori del codice). */
@@ -67,11 +76,17 @@ export function liveFromRows(rows: LiveRows, local = localLiveData()): LiveData 
     prices: { ...local.prices },
     allergens: { ...local.allergens },
     unavailable: [],
+    dishes: rows.dishes ?? [],
+    dishesReady: rows.dishes !== null,
   };
+  for (const d of live.dishes) {
+    live.prices[d.id] = null;
+    live.allergens[d.id] = [];
+  }
   const known = new Set(rows.items.map((i) => i.id));
   live.unavailable = local.unavailable.filter((id) => !known.has(id));
   for (const i of rows.items) {
-    if (!(i.id in local.prices)) continue; // piatto tolto dal codice
+    if (!(i.id in live.prices)) continue; // piatto tolto dal codice o dal gestionale
     live.prices[i.id] = i.price === null ? null : Number(i.price);
     if (!i.available) live.unavailable.push(i.id);
     live.allergens[i.id] = i.allergens.filter((a): a is Allergen =>
@@ -93,11 +108,15 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 /** Controlla i dati arrivati dalla pagina /gestionale. Restituisce i dati puliti oppure il primo errore trovato. */
 export function validateLiveData(
   input: unknown,
-  menuIds: Set<string>,
+  baseIds: Set<string>,
 ): { ok: true; data: LiveData } | { ok: false; error: string } {
   const fail = (error: string) => ({ ok: false as const, error });
   if (!input || typeof input !== "object") return fail("Dati mancanti");
   const d = input as Record<string, unknown>;
+
+  const dishes = validateDishes(d.dishes ?? []);
+  if (!dishes.ok) return fail(dishes.error);
+  const menuIds = new Set([...baseIds, ...dishes.data.map((x) => x.id)]);
 
   if (!Array.isArray(d.closures) || d.closures.length > 30) return fail("Chiusure non valide");
   const closures: LiveData["closures"] = [];
@@ -174,6 +193,8 @@ export function validateLiveData(
       unavailable,
       allergens,
       allergensVerified: d.allergensVerified === true,
+      dishes: dishes.data,
+      dishesReady: d.dishesReady !== false,
     },
   };
 }

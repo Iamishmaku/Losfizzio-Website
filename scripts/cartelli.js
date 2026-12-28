@@ -1,6 +1,7 @@
 // Rigenera i cartelli QR scaricabili (public/images/qr, in PDF) partendo da quelli della pagina /gestionale.
 // Uso: avvia il sito SENZA le variabili Supabase (npm run build && npx next start -p 3100), poi
 // node scripts/cartelli.js [http://localhost:3100]   (serve Playwright con Chromium)
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { chromium } = require("playwright");
 
 const DIR = "public/images/qr";
