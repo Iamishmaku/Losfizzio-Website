@@ -20,7 +20,7 @@ export interface LiveData extends Schedule {
   /** Piatti nascosti perché non disponibili. */
   unavailable: string[];
   allergens: Record<string, Allergen[]>;
-  /** Finché è false il menu mostra l'avviso "allergeni da verificare". */
+  /** Finché è false gli allergeni non compaiono sul sito. */
   allergensVerified: boolean;
 }
 

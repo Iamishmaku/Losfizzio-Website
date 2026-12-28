@@ -274,7 +274,6 @@ export const de: Dictionary = {
       label: "Allergene",
       legend:
         "Die Symbole unter jedem Gericht zeigen die wichtigsten Allergene. Bei Fragen oder schweren Allergien frag bitte immer unser Personal.",
-      draft: "Testversion: Allergene werden noch von der Pizzeria geprüft.",
     },
   },
   partnersPage: {

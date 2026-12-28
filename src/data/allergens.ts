@@ -78,7 +78,7 @@ export const allergenNames: Record<Allergen, Record<Locale, string>> = {
  * !!! DA VERIFICARE CON IL TITOLARE PRIMA DI METTERLI ONLINE !!!
  * Bozza ricavata solo dagli ingredienti scritti nel menu: non tiene conto di impasti, salse,
  * salumi (che possono contenere latte, soia, solfiti…), fritture e contaminazioni.
- * Finché è false, il sito mostra un avviso "allergeni di prova".
+ * Finché è false, il sito non mostra gli allergeni.
  */
 export const allergensVerified = false;
 

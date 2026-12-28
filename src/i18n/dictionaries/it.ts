@@ -274,7 +274,6 @@ export const it = {
       label: "Allergeni",
       legend:
         "Le icone sotto ogni piatto indicano gli allergeni principali. Per dubbi o allergie gravi chiedi sempre al personale.",
-      draft: "Versione di prova: allergeni da verificare con la pizzeria.",
     },
   },
   partnersPage: {

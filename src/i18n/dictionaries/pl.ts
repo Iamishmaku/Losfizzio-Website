@@ -276,7 +276,6 @@ export const pl: Dictionary = {
       label: "Alergeny",
       legend:
         "Ikony pod każdym daniem wskazują główne alergeny. W razie wątpliwości lub poważnej alergii zawsze zapytaj obsługę.",
-      draft: "Wersja testowa: alergeny do sprawdzenia przez pizzerię.",
     },
   },
   partnersPage: {

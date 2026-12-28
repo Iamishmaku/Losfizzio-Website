@@ -43,7 +43,7 @@ export function MenuItemRow({ item }: { item: MenuItem }) {
       </div>
       {item.description && <p className={styles.desc}>{item.description[locale]}</p>}
       <div className={styles.allergens}>
-        <AllergenIcons list={live.allergens[item.id] ?? []} />
+        <AllergenIcons list={live.allergensVerified ? (live.allergens[item.id] ?? []) : []} />
       </div>
     </div>
   );

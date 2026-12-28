@@ -273,7 +273,6 @@ export const en: Dictionary = {
       label: "Allergens",
       legend:
         "The icons under each dish show its main allergens. If you have any doubts or a severe allergy, always ask our staff.",
-      draft: "Test version: allergens still to be checked by the pizzeria.",
     },
   },
   partnersPage: {

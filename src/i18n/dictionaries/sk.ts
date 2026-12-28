@@ -273,7 +273,6 @@ export const sk: Dictionary = {
       label: "Alergény",
       legend:
         "Ikony pod každým jedlom označujú hlavné alergény. Ak máš pochybnosti alebo vážnu alergiu, vždy sa opýtaj obsluhy.",
-      draft: "Testovacia verzia: alergény ešte overí pizzeria.",
     },
   },
   partnersPage: {

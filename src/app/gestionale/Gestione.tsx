@@ -382,8 +382,8 @@ function MenuEditor({
           checked={data.allergensVerified}
           onChange={(e) => update((d) => void (d.allergensVerified = e.target.checked))}
         />
-        Ho controllato gli allergeni di tutti i piatti (toglie dal menu l&apos;avviso &quot;da
-        verificare&quot;)
+        Ho controllato gli allergeni di tutti i piatti: mostrali sul sito (finché non spunti, restano
+        nascosti)
       </label>
       <input
         type="search"

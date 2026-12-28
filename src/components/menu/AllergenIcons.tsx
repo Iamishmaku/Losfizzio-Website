@@ -59,16 +59,16 @@ export function AllergenIcons({ list }: { list: Allergen[] }) {
   );
 }
 
-/** Legenda con tutti i 14 allergeni di legge. */
+/** Legenda con tutti i 14 allergeni di legge. Compare solo dopo che il titolare li ha controllati. */
 export function AllergenLegend() {
   const { locale, dict } = useI18n();
   const t = dict.menuPage.allergens;
   const { allergensVerified } = useLiveData();
+  if (!allergensVerified) return null;
   return (
     <section className={styles.legend} aria-labelledby="allergeni">
       <h2 id="allergeni">{t.label}</h2>
       <p>{t.legend}</p>
-      {!allergensVerified && <p className={styles.draft}>{t.draft}</p>}
       <ul>
         {allergenKeys.map((a) => {
           const Icon = allergenIcon[a];

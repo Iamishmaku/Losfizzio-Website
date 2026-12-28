@@ -64,7 +64,7 @@ Nomi e descrizioni dei piatti (con le traduzioni) restano in `src/data/menu.ts`:
 I 14 allergeni del Regolamento UE 1169/2011, piatto per piatto, si modificano da `/gestionale`.
 La prima versione (`src/data/allergens.ts`) è ricavata solo dagli ingredienti scritti nel menu: va controllata
 con la pizzeria (impasti, salse, salumi, fritture). Finché non si spunta "Ho controllato gli allergeni",
-il menu mostra l'avviso "versione di prova".
+gli allergeni **non compaiono** sul sito.
 
 ## Pagina 404
 
