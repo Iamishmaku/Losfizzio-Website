@@ -1,0 +1,172 @@
+-- Database de Lo Sfizio su Supabase.
+-- Da incollare una volta in Supabase → SQL Editor → New query → Run. Poi esegui seed.sql.
+-- Chiunque può LEGGERE (il sito pubblico mostra menu e orari); solo gli indirizzi email
+-- nella tabella "admins" possono MODIFICARE, e solo dopo aver fatto l'accesso.
+
+-- ─── Tabelle ───────────────────────────────────────────────────────────────
+
+-- Piatti: nomi, descrizioni e traduzioni restano nel codice del sito (src/data/menu.ts).
+-- Qui ci sono le cose che il titolare cambia: prezzo, disponibilità, allergeni.
+create table if not exists public.menu_items (
+  id text primary key,
+  price numeric(6, 2) check (price is null or (price >= 0 and price <= 500)), -- null = "prezzo su richiesta"
+  available boolean not null default true,
+  allergens text[] not null default '{}' check (
+    allergens <@ array[
+      'glutine', 'crostacei', 'uova', 'pesce', 'arachidi', 'soia', 'latte',
+      'fruttaGuscio', 'sedano', 'senape', 'sesamo', 'solfiti', 'lupini', 'molluschi'
+    ]::text[]
+  ),
+  sort integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+-- Fasce orarie valide: [{"open":"11:30","close":"14:00"}, ...], al massimo 3, chiusura dopo apertura.
+create or replace function public.valid_slots(s jsonb)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select jsonb_typeof(s) = 'array'
+    and jsonb_array_length(s) <= 3
+    and not exists (
+      select 1 from jsonb_array_elements(s) e
+      where not (
+        coalesce(e ->> 'open', '') ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+        and coalesce(e ->> 'close', '') ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+        and e ->> 'close' > e ->> 'open'
+      )
+    );
+$$;
+
+create table if not exists public.opening_hours (
+  season text not null check (season in ('winter', 'summer')),
+  day text not null check (day in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')),
+  slots jsonb not null default '[]' check (public.valid_slots(slots)), -- [] = chiuso
+  primary key (season, day)
+);
+
+-- Chiusure straordinarie (ferie, feste…), date incluse.
+create table if not exists public.closures (
+  id bigint generated always as identity primary key,
+  date_from date not null,
+  date_to date not null,
+  check (date_to >= date_from)
+);
+
+-- Impostazioni varie (una sola riga).
+create table if not exists public.settings (
+  id integer primary key default 1 check (id = 1),
+  allergens_verified boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+-- Chi può modificare: email degli account autorizzati.
+create table if not exists public.admins (
+  email text primary key check (email = lower(email))
+);
+
+-- ─── Sicurezza (Row Level Security) ───────────────────────────────────────
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.admins a
+    where a.email = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+
+alter table public.menu_items enable row level security;
+alter table public.opening_hours enable row level security;
+alter table public.closures enable row level security;
+alter table public.settings enable row level security;
+alter table public.admins enable row level security;
+
+drop policy if exists "lettura pubblica" on public.menu_items;
+drop policy if exists "lettura pubblica" on public.opening_hours;
+drop policy if exists "lettura pubblica" on public.closures;
+drop policy if exists "lettura pubblica" on public.settings;
+create policy "lettura pubblica" on public.menu_items for select to anon, authenticated using (true);
+create policy "lettura pubblica" on public.opening_hours for select to anon, authenticated using (true);
+create policy "lettura pubblica" on public.closures for select to anon, authenticated using (true);
+create policy "lettura pubblica" on public.settings for select to anon, authenticated using (true);
+
+drop policy if exists "modifica admin" on public.menu_items;
+drop policy if exists "modifica admin" on public.opening_hours;
+drop policy if exists "modifica admin" on public.closures;
+drop policy if exists "modifica admin" on public.settings;
+create policy "modifica admin" on public.menu_items for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+create policy "modifica admin" on public.opening_hours for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+create policy "modifica admin" on public.closures for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+create policy "modifica admin" on public.settings for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- Permessi minimi: lettura per tutti, scrittura solo per chi ha fatto l'accesso (e poi filtrata dalle regole qui sopra).
+revoke all on public.menu_items, public.opening_hours, public.closures, public.settings, public.admins
+  from anon, authenticated;
+grant select on public.menu_items, public.opening_hours, public.closures, public.settings to anon, authenticated;
+grant insert, update, delete on public.menu_items, public.opening_hours, public.closures, public.settings to authenticated;
+grant select on public.admins to authenticated;
+
+-- Ognuno vede solo se stesso nella lista admin (serve alla pagina per sapere se puoi modificare).
+drop policy if exists "vedo me stesso" on public.admins;
+create policy "vedo me stesso" on public.admins for select to authenticated
+  using (email = lower(coalesce(auth.jwt() ->> 'email', '')));
+
+-- ─── Salvataggio dalla pagina /gestione (tutto insieme, o niente) ─────────
+-- p = { items: [{id, price, available, allergens}], hours: {winter: {mon: [...]}, summer: {...}},
+--       closures: [{from, to}], allergensVerified: bool }
+
+create or replace function public.save_gestione(p jsonb)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Non autorizzato' using errcode = '42501';
+  end if;
+
+  insert into public.menu_items as m (id, price, available, allergens, updated_at)
+  select
+    x ->> 'id',
+    nullif(x ->> 'price', '')::numeric,
+    coalesce((x ->> 'available')::boolean, true),
+    coalesce(array(select jsonb_array_elements_text(x -> 'allergens')), '{}'),
+    now()
+  from jsonb_array_elements(coalesce(p -> 'items', '[]')) x
+  on conflict (id) do update set
+    price = excluded.price,
+    available = excluded.available,
+    allergens = excluded.allergens,
+    updated_at = now()
+  where (m.price, m.available, m.allergens) is distinct from (excluded.price, excluded.available, excluded.allergens);
+
+  insert into public.opening_hours (season, day, slots)
+  select s.key, d.key, d.value
+  from jsonb_each(coalesce(p -> 'hours', '{}')) s, jsonb_each(s.value) d
+  on conflict (season, day) do update set slots = excluded.slots;
+
+  delete from public.closures where id > 0;
+  insert into public.closures (date_from, date_to)
+  select (c ->> 'from')::date, (c ->> 'to')::date
+  from jsonb_array_elements(coalesce(p -> 'closures', '[]')) c;
+
+  insert into public.settings (id, allergens_verified, updated_at)
+  values (1, coalesce((p ->> 'allergensVerified')::boolean, false), now())
+  on conflict (id) do update set allergens_verified = excluded.allergens_verified, updated_at = now();
+end;
+$$;
+
+revoke all on function public.save_gestione(jsonb) from public, anon;
+grant execute on function public.save_gestione(jsonb) to authenticated;

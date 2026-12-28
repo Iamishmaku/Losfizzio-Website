@@ -13,6 +13,8 @@ import { I18nProvider } from "@/i18n/I18nProvider";
 import { getDictionaryFor, getLocale } from "@/i18n/server";
 import { alternates } from "@/lib/seo";
 import { themeScript } from "@/lib/theme-script";
+import { getLiveData } from "@/lib/live-server";
+import { LiveDataProvider } from "@/components/providers/LiveDataProvider";
 import "@/styles/globals.scss";
 
 export async function generateStaticParams() {
@@ -56,6 +58,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const locale: Locale = await getLocale();
   const dict = await getDictionaryFor(locale);
+  const live = await getLiveData();
 
   return (
     // suppressHydrationWarning: lo script del tema può aggiungere data-theme prima che React si avvii
@@ -67,14 +70,16 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <a href="#contenuto" className="skip-link">
           {dict.common.skipToContent}
         </a>
-        <JsonLd locale={locale} dict={dict} />
+        <JsonLd locale={locale} dict={dict} live={live} />
         <I18nProvider locale={locale} dict={dict}>
-          <Providers>
-            <Header />
-            <main id="contenuto">{children}</main>
-            <Footer />
-            <ClosureBanner />
-          </Providers>
+          <LiveDataProvider live={live}>
+            <Providers>
+              <Header />
+              <main id="contenuto">{children}</main>
+              <Footer />
+              <ClosureBanner />
+            </Providers>
+          </LiveDataProvider>
         </I18nProvider>
         <SpeedInsights />
         <Analytics />

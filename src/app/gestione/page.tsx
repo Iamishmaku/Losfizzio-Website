@@ -1,6 +1,5 @@
 import QRCode from "qrcode";
 import { baseMenu } from "@/data/menu";
-import { gestione } from "@/data/gestione";
 import { site } from "@/data/site";
 import { Gestione } from "./Gestione";
 
@@ -31,14 +30,12 @@ export default async function GestionePage() {
   const categories = baseMenu.map((c) => ({
     id: c.id,
     title: c.title.it,
-    items: c.items.map((i) => ({ id: i.id, name: i.name.it, price: i.price ?? null })),
+    items: c.items.map((i) => ({ id: i.id, name: i.name.it })),
   }));
 
   return (
     <Gestione
-      initial={gestione}
       categories={categories}
-      configured={Boolean(process.env.GESTIONE_PASSWORD && process.env.GESTIONE_GITHUB_TOKEN)}
       qr={{
         menu: {
           url: menuUrl,

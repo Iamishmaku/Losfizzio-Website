@@ -31,28 +31,40 @@ Serve Node.js 20.9 o superiore.
 
 ## Chiusure straordinarie
 
-Per ferie o chiusure, aggiungi le date dalla pagina `/gestione` oppure in `closures` in `src/data/gestione.json` (formato `AAAA-MM-GG`, estremi inclusi).
+Per ferie o chiusure, aggiungi le date dalla pagina `/gestione` (senza Supabase: `closures` in `src/data/gestione.json`, formato `AAAA-MM-GG`, estremi inclusi).
 Durante la chiusura il sito mostra un avviso su tutte le pagine, il badge "Chiuso · riapre …" e un riquadro negli orari;
 il giorno della riapertura gli avvisi spariscono da soli.
 
 ## Pagina di gestione (/gestione)
 
-Pagina riservata al titolare (non indicizzata) per cambiare **chiusure, orari, prezzi e piatti disponibili**
-e stampare i **cartelli con il QR code** del menu e delle recensioni.
+Pagina riservata al titolare (non indicizzata) per cambiare **chiusure, orari, prezzi, piatti disponibili e
+allergeni** e stampare i **cartelli con il QR code** del menu e delle recensioni.
 
-- I dati modificabili stanno in `src/data/gestione.json`; il resto del menu resta in `src/data/menu.ts`.
-- "Salva e pubblica" scrive `gestione.json` su GitHub e Vercel ripubblica il sito da solo (1–2 minuti).
-- Per attivare il salvataggio servono, su Vercel → Settings → Environment Variables:
-  - `GESTIONE_PASSWORD`: la password della pagina;
-  - `GESTIONE_GITHUB_TOKEN`: token GitHub fine-grained con **Contents: Read and write** solo su questo repository;
-  - `GESTIONE_BRANCH` (facoltativo): il ramo da aggiornare (di solito quello di produzione).
-- Senza queste impostazioni la pagina funziona in **modalità prova**: si può provare tutto, ma non salva.
+I dati stanno su **Supabase**; si entra con email e password, e modifica solo chi è nella tabella `admins`
+(lo controllano le regole del database, non solo la pagina). Senza Supabase la pagina è in **modalità prova**:
+si può provare tutto ma non salva, e il sito usa i valori di `gestione.json`, `menu.ts` e `allergens.ts`.
+
+### Attivazione (una volta sola)
+
+1. Su supabase.com crea un progetto (regione: Francoforte).
+2. SQL Editor → incolla ed esegui `supabase/schema.sql`, poi `supabase/seed.sql`.
+3. Authentication → Users → Add user → Create new user (email, password, "Auto Confirm User").
+4. SQL Editor: `insert into public.admins (email) values ('la-tua-email-in-minuscolo');`
+5. Authentication → Sign In / Providers: disattiva "Allow new users to sign up".
+6. Authentication → URL Configuration: Site URL `https://www.losfiziodro.it`, Redirect URL `https://www.losfiziodro.it/gestione`.
+7. Vercel → Settings → Environment Variables: `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   (la chiave "publishable" o "anon", **mai** la "secret"/"service_role"), poi Redeploy.
+
+Vercel chiama ogni giorno `/api/keepalive`, così il progetto Supabase gratuito non va in pausa.
+Nomi e descrizioni dei piatti (con le traduzioni) restano in `src/data/menu.ts`: un piatto nuovo si aggiunge lì.
+`supabase/seed.sql` si rigenera con `npx tsx scripts/supabase-seed.ts > supabase/seed.sql`.
 
 ## Allergeni
 
-Gli allergeni di ogni piatto sono in `src/data/allergens.ts` (i 14 del Regolamento UE 1169/2011).
-La prima versione è ricavata solo dagli ingredienti scritti nel menu: va controllata con la pizzeria
-(impasti, salse, salumi, fritture). Finché `allergensVerified` è `false`, il menu mostra l'avviso "versione di prova".
+I 14 allergeni del Regolamento UE 1169/2011, piatto per piatto, si modificano da `/gestione`.
+La prima versione (`src/data/allergens.ts`) è ricavata solo dagli ingredienti scritti nel menu: va controllata
+con la pizzeria (impasti, salse, salumi, fritture). Finché non si spunta "Ho controllato gli allergeni",
+il menu mostra l'avviso "versione di prova".
 
 ## Pagina 404
 

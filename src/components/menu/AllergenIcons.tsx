@@ -16,7 +16,8 @@ import {
   Wine,
   type LucideIcon,
 } from "lucide-react";
-import { allergenKeys, allergenNames, allergensVerified, type Allergen } from "@/data/allergens";
+import { allergenKeys, allergenNames, type Allergen } from "@/data/allergens";
+import { useLiveData } from "@/components/providers/LiveDataProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import styles from "./AllergenIcons.module.scss";
 
@@ -62,6 +63,7 @@ export function AllergenIcons({ list }: { list: Allergen[] }) {
 export function AllergenLegend() {
   const { locale, dict } = useI18n();
   const t = dict.menuPage.allergens;
+  const { allergensVerified } = useLiveData();
   return (
     <section className={styles.legend} aria-labelledby="allergeni">
       <h2 id="allergeni">{t.label}</h2>

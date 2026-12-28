@@ -2,23 +2,25 @@
 
 import Link from "next/link";
 import { Fragment, useMemo, useState, useSyncExternalStore } from "react";
-import { CalendarX, Clock, Lock, Plus, Printer, QrCode, Save, Trash2, UtensilsCrossed } from "lucide-react";
-import type { GestioneData } from "@/data/gestione";
+import { CalendarX, Clock, LogOut, Plus, Printer, QrCode, Save, Trash2, UtensilsCrossed } from "lucide-react";
+import { allergenKeys, allergenNames } from "@/data/allergens";
+import { localLiveData, type LiveData } from "@/data/live";
 import type { DayKey, Season, TimeSlot } from "@/data/site";
+import { supabaseBrowser } from "@/lib/supabase-browser";
+import { supabaseConfigured } from "@/lib/supabase-config";
 import { LogoMark } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
+import { Access } from "./Access";
 import styles from "./Gestione.module.scss";
 
 interface Category {
   id: string;
   title: string;
-  items: { id: string; name: string; price: number | null }[];
+  items: { id: string; name: string }[];
 }
 
 interface Props {
-  initial: GestioneData;
   categories: Category[];
-  configured: boolean;
   qr: {
     menu: { url: string; label: string; svg: string; file: string };
     review: { url: string; svg: string; file: string } | null;
@@ -56,38 +58,57 @@ const euro = (n: number) => n.toFixed(2).replace(".", ",");
 
 type Status = { kind: "idle" } | { kind: "saving" } | { kind: "ok" | "error" | "demo"; text: string };
 
-export function Gestione({ initial, categories, configured, qr, phone }: Props) {
+/** Con il database collegato serve l'accesso; senza, la pagina è una prova che non salva niente. */
+export function Gestione(props: Props) {
+  if (!supabaseConfigured) return <Panel {...props} initial={localLiveData()} email={null} />;
+  return <Access>{(data, email) => <Panel {...props} initial={data} email={email} />}</Access>;
+}
+
+function Panel({
+  initial,
+  email,
+  categories,
+  qr,
+  phone,
+}: Props & { initial: LiveData; email: string | null }) {
   const [tab, setTab] = useState<Tab>("chiusure");
-  const [data, setData] = useState<GestioneData>(() => structuredClone(initial));
-  const [password, setPassword] = useState("");
+  const [saved, setSaved] = useState<LiveData>(initial);
+  const [data, setData] = useState<LiveData>(initial);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
-  const changed = useMemo(() => JSON.stringify(data) !== JSON.stringify(initial), [data, initial]);
-  const update = (fn: (d: GestioneData) => void) =>
+  const changed = useMemo(() => JSON.stringify(data) !== JSON.stringify(saved), [data, saved]);
+  const update = (fn: (d: LiveData) => void) => {
+    setStatus({ kind: "idle" });
     setData((prev) => {
       const next = structuredClone(prev);
       fn(next);
       return next;
     });
+  };
 
   async function save() {
-    if (!configured) {
+    if (email === null) {
       setStatus({
         kind: "demo",
-        text: "Questa è la versione di prova: le modifiche non vengono salvate. Quando la attiviamo, da qui il sito si aggiorna in 1–2 minuti.",
+        text: "Questa è la versione di prova: le modifiche non vengono salvate. Quando la attiviamo, da qui il sito si aggiorna in pochi secondi.",
       });
       return;
     }
     setStatus({ kind: "saving" });
     try {
+      const { data: auth } = await supabaseBrowser().auth.getSession();
       const res = await fetch("/api/gestione", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password, data }),
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${auth.session?.access_token ?? ""}`,
+        },
+        body: JSON.stringify({ data }),
       });
       const body = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(body.error ?? "Salvataggio non riuscito");
-      setStatus({ kind: "ok", text: "Salvato! Il sito si aggiorna da solo entro 1–2 minuti." });
+      setSaved(data);
+      setStatus({ kind: "ok", text: "Salvato! Il sito è aggiornato: ricaricalo per vedere le modifiche." });
     } catch (e) {
       setStatus({ kind: "error", text: e instanceof Error ? e.message : "Salvataggio non riuscito" });
     }
@@ -100,15 +121,28 @@ export function Gestione({ initial, categories, configured, qr, phone }: Props) 
           <LogoMark className={styles.mark} />
           <div>
             <strong>Gestione del sito</strong>
-            <span>Lo Sfizio · Dro</span>
+            <span>{email ?? "Lo Sfizio · Dro"}</span>
           </div>
         </div>
-        <Link href="/" className={styles.back}>
-          Vai al sito
-        </Link>
+        <div className={styles.topLinks}>
+          <Link href="/" className={styles.back}>
+            Vai al sito
+          </Link>
+          {email !== null && (
+            <button
+              type="button"
+              className={styles.iconBtn}
+              aria-label="Esci"
+              title="Esci"
+              onClick={() => void supabaseBrowser().auth.signOut()}
+            >
+              <LogOut />
+            </button>
+          )}
+        </div>
       </header>
 
-      {!configured && (
+      {email === null && (
         <p className={`${styles.demo} ${styles.noPrint}`}>
           <strong>Versione di prova.</strong> Puoi provare tutto, ma le modifiche non vengono salvate.
         </p>
@@ -126,25 +160,12 @@ export function Gestione({ initial, categories, configured, qr, phone }: Props) 
       <main className={styles.main}>
         {tab === "chiusure" && <Closures data={data} update={update} />}
         {tab === "orari" && <Hours data={data} update={update} />}
-        {tab === "menu" && <MenuEditor data={data} update={update} categories={categories} />}
+        {tab === "menu" && <MenuEditor data={data} saved={saved} update={update} categories={categories} />}
         {tab === "qr" && <QrCards qr={qr} phone={phone} />}
       </main>
 
       {tab !== "qr" && (
         <footer className={`${styles.saveBar} ${styles.noPrint}`}>
-          {configured && (
-            <label className={styles.password}>
-              <Lock aria-hidden="true" />
-              <span className="sr-only">Password</span>
-              <input
-                type="password"
-                placeholder="Password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </label>
-          )}
           <div className={styles.saveRow}>
             {status.kind !== "idle" && status.kind !== "saving" && (
               <p className={styles.status} data-kind={status.kind} role="status">
@@ -158,7 +179,7 @@ export function Gestione({ initial, categories, configured, qr, phone }: Props) 
               type="button"
               icon={<Save />}
               onClick={save}
-              disabled={!changed || status.kind === "saving" || (configured && !password)}
+              disabled={!changed || status.kind === "saving"}
             >
               {status.kind === "saving" ? "Salvo…" : "Salva e pubblica"}
             </Button>
@@ -169,7 +190,7 @@ export function Gestione({ initial, categories, configured, qr, phone }: Props) 
   );
 }
 
-type Editor = { data: GestioneData; update: (fn: (d: GestioneData) => void) => void };
+type Editor = { data: LiveData; update: (fn: (d: LiveData) => void) => void };
 
 function Closures({ data, update }: Editor) {
   // Data di oggi solo nel browser (la pagina è preparata in anticipo sul server)
@@ -326,31 +347,48 @@ function Hours({ data, update }: Editor) {
   );
 }
 
-function MenuEditor({ data, update, categories }: Editor & { categories: Category[] }) {
+function MenuEditor({
+  data,
+  saved,
+  update,
+  categories,
+}: Editor & { saved: LiveData; categories: Category[] }) {
   const [query, setQuery] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
   const q = query.trim().toLowerCase();
 
-  const priceOf = (id: string, base: number | null) => (id in data.prices ? data.prices[id] : base);
-
-  function setPrice(id: string, base: number | null, raw: string) {
-    const value = raw.trim() === "" ? null : Math.round(Number(raw.replace(",", ".")) * 100) / 100;
-    if (value !== null && !Number.isFinite(value)) return;
-    update((d) => {
-      if (value === base) delete d.prices[id];
-      else d.prices[id] = value;
-    });
+  function setPrice(id: string, input: HTMLInputElement) {
+    const raw = input.value.trim();
+    const current = data.prices[id];
+    const value = raw === "" ? null : Math.round(Number(raw.replace(",", ".")) * 100) / 100;
+    if (value !== null && !(value >= 0 && value <= 500)) {
+      input.value = current === null ? "" : euro(current); // non è un prezzo: torna quello di prima
+      return;
+    }
+    if (value !== current) update((d) => void (d.prices[id] = value));
+    else input.value = value === null ? "" : euro(value);
   }
 
   return (
     <section className={styles.card}>
       <h1>Prezzi e piatti</h1>
       <p className={styles.help}>
-        Cambia un prezzo o togli la spunta a un piatto che non fate più o che oggi non c&apos;è: sparisce dal
-        menu del sito. Prezzo vuoto = &quot;Prezzo su richiesta&quot;.
+        Cambia un prezzo o togli la spunta a un piatto che non c&apos;è: sparisce dal menu del sito. Prezzo
+        vuoto = &quot;Prezzo su richiesta&quot;. Con &quot;Allergeni&quot; scegli cosa contiene ogni piatto.
       </p>
+      <label className={styles.verified}>
+        <input
+          type="checkbox"
+          checked={data.allergensVerified}
+          onChange={(e) => update((d) => void (d.allergensVerified = e.target.checked))}
+        />
+        Ho controllato gli allergeni di tutti i piatti (toglie dal menu l&apos;avviso &quot;da
+        verificare&quot;)
+      </label>
       <input
         type="search"
         className={styles.search}
+        aria-label="Cerca un piatto"
         placeholder="Cerca un piatto…"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -363,15 +401,18 @@ function MenuEditor({ data, update, categories }: Editor & { categories: Categor
             <h2>{c.title}</h2>
             <ul>
               {items.map((i) => {
-                const price = priceOf(i.id, i.price);
+                const price = data.prices[i.id];
+                const before = saved.prices[i.id];
                 const available = !data.unavailable.includes(i.id);
-                const edited = i.id in data.prices;
+                const allergens = data.allergens[i.id] ?? [];
+                const open = openId === i.id;
                 return (
                   <li key={i.id} data-off={available ? undefined : ""}>
                     <label className={styles.check}>
                       <input
                         type="checkbox"
                         checked={available}
+                        aria-label={`${i.name}: disponibile`}
                         onChange={(e) =>
                           update((d) => {
                             d.unavailable = e.target.checked
@@ -380,23 +421,53 @@ function MenuEditor({ data, update, categories }: Editor & { categories: Categor
                           })
                         }
                       />
-                      <span className="sr-only">Disponibile:</span>
                     </label>
-                    <span className={styles.dish}>{i.name}</span>
-                    {edited && i.price !== null && <s className={styles.old}>{euro(i.price)}</s>}
+                    <div className={styles.dish}>
+                      <span>{i.name}</span>
+                      <button
+                        type="button"
+                        className={styles.linkBtn}
+                        aria-expanded={open}
+                        onClick={() => setOpenId(open ? null : i.id)}
+                      >
+                        Allergeni ({allergens.length})
+                      </button>
+                    </div>
+                    {price !== before && before !== null && <s className={styles.old}>{euro(before)}</s>}
                     <label className={styles.price}>
-                      <span className="sr-only">Prezzo di {i.name}</span>
                       <input
                         key={`${i.id}-${price}`}
                         type="text"
                         inputMode="decimal"
+                        aria-label={`Prezzo di ${i.name}`}
                         defaultValue={price === null ? "" : euro(price)}
                         placeholder="su richiesta"
-                        onBlur={(e) => setPrice(i.id, i.price, e.target.value)}
+                        onBlur={(e) => setPrice(i.id, e.currentTarget)}
                         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                       />
                       €
                     </label>
+                    {open && (
+                      <div className={styles.allergens} role="group" aria-label={`Allergeni di ${i.name}`}>
+                        {allergenKeys.map((a) => (
+                          <label key={a} className={styles.check}>
+                            <input
+                              type="checkbox"
+                              checked={allergens.includes(a)}
+                              onChange={(e) =>
+                                update((d) => {
+                                  const list = d.allergens[i.id] ?? [];
+                                  d.allergens[i.id] = allergenKeys.filter((k) =>
+                                    k === a ? e.target.checked : list.includes(k),
+                                  );
+                                })
+                              }
+                            />
+                            {allergenNames[a].it}
+                          </label>
+                        ))}
+                      </div>
+                    )}
                   </li>
                 );
               })}

@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { Flame, Leaf, Sparkles, ThumbsUp } from "lucide-react";
 import { formatPrice, type MenuItem, type Tag } from "@/data/menu";
-import { allergensOf } from "@/data/allergens";
 import { useI18n } from "@/i18n/I18nProvider";
+import { useLiveData } from "@/components/providers/LiveDataProvider";
 import { AllergenIcons } from "./AllergenIcons";
 import styles from "./MenuItemRow.module.scss";
 
@@ -17,6 +17,7 @@ const tagIcon: Record<Tag, typeof Leaf> = {
 
 export function MenuItemRow({ item }: { item: MenuItem }) {
   const { locale, dict } = useI18n();
+  const live = useLiveData();
   return (
     <div className={styles.row} data-has-image={item.image ? "" : undefined}>
       {item.image && (
@@ -42,7 +43,7 @@ export function MenuItemRow({ item }: { item: MenuItem }) {
       </div>
       {item.description && <p className={styles.desc}>{item.description[locale]}</p>}
       <div className={styles.allergens}>
-        <AllergenIcons list={allergensOf(item.id)} />
+        <AllergenIcons list={live.allergens[item.id] ?? []} />
       </div>
     </div>
   );

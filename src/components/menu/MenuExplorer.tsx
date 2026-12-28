@@ -4,7 +4,8 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { Flame, Leaf, Search, X } from "lucide-react";
 import clsx from "clsx";
-import { menu, type Tag } from "@/data/menu";
+import type { Tag } from "@/data/menu";
+import { useMenu } from "@/components/providers/LiveDataProvider";
 import { intlLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -24,6 +25,7 @@ function normalize(s: string) {
 export function MenuExplorer() {
   const { locale, dict } = useI18n();
   const t = dict.menuPage;
+  const menu = useMenu();
   // Forme del plurale della lingua (es. polacco: 1 pozycja, 2 pozycje, 5 pozycji)
   const countLabel = (n: number) => {
     const form = new Intl.PluralRules(intlLocale[locale]).select(n);
@@ -45,7 +47,7 @@ export function MenuExplorer() {
         ),
       }))
       .filter((c) => c.items.length);
-  }, [deferredQuery, active, locale]);
+  }, [deferredQuery, active, locale, menu]);
 
   const toggle = (t: Tag) => setActive((a) => (a.includes(t) ? a.filter((x) => x !== t) : [...a, t]));
   const total = filtered.reduce((n, c) => n + c.items.length, 0);

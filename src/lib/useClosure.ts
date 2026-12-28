@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { BUILD_DATE } from "./build-date";
+import { useLiveData } from "@/components/providers/LiveDataProvider";
 import { activeClosure, dateKeyInRome, type ActiveClosure } from "./hours";
 
 function subscribe(cb: () => void) {
@@ -21,5 +22,5 @@ export function useClosure(): ActiveClosure | null {
     () => dateKeyInRome(),
     () => BUILD_KEY,
   );
-  return activeClosure(key);
+  return activeClosure(useLiveData(), key);
 }

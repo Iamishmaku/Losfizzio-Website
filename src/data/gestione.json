@@ -1,5 +1,5 @@
 {
-  "_nota": "Dati modificabili dalla pagina /gestione del sito. Ogni salvataggio da lì aggiorna questo file e il sito si ripubblica da solo.",
+  "_nota": "Valori di riserva: con Supabase collegato valgono i dati del database, che si cambiano dalla pagina /gestione.",
   "closures": [],
   "hours": {
     "winter": {

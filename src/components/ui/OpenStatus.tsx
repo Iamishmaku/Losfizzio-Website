@@ -6,14 +6,16 @@ import { fmt } from "@/i18n/format";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatDayKey, getOpenStatus } from "@/lib/hours";
 import { useRomeClock } from "@/lib/useRomeClock";
+import { useLiveData } from "@/components/providers/LiveDataProvider";
 import styles from "./OpenStatus.module.scss";
 
 /** Badge "aperto/chiuso" calcolato lato client sull'ora di Roma (la pagina resta statica). */
 export function OpenStatus({ className, tone = "dark" }: { className?: string; tone?: "dark" | "light" }) {
   const { locale, dict } = useI18n();
   const clock = useRomeClock();
+  const live = useLiveData();
   // clock cambia ogni minuto: ricalcoliamo lo stato di conseguenza
-  const status = clock ? getOpenStatus() : null;
+  const status = clock ? getOpenStatus(live) : null;
 
   let text = dict.status.fallback;
   if (status && clock) {

@@ -8,6 +8,7 @@ import { Info, MapPin, Navigation, Phone } from "lucide-react";
 import { dayOrder, fullAddress, mapsEmbed, mapsLink, site, telLink } from "@/data/site";
 import { slotLines, weekHours } from "@/lib/hours";
 import { useSeason } from "@/lib/useSeason";
+import { useLiveData } from "@/components/providers/LiveDataProvider";
 import { useClosureText } from "@/components/ui/ClosureBanner";
 import { fmt } from "@/i18n/format";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -23,7 +24,7 @@ export function Visit() {
   const { dict } = useI18n();
   const t = dict.visit;
   const season = useSeason();
-  const hours = weekHours(season);
+  const hours = weekHours(useLiveData(), season);
   const closure = useClosureText();
   const today = useRomeClock()?.day ?? null;
   const [mapLoaded, setMapLoaded] = useState(false);

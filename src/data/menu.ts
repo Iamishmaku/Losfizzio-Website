@@ -4,7 +4,6 @@
  * `toppings` serve solo per disegnare la pizza; `price` mancante = "prezzo su richiesta".
  */
 import { intlLocale, l, type Locale, type Localized } from "@/i18n/config";
-import { gestione } from "./gestione";
 
 export type Tag = "vegetariana" | "piccante" | "novita" | "consigliata";
 
@@ -974,17 +973,6 @@ export const baseMenu: MenuCategory[] = [
   },
 ];
 
-/**
- * Il menu mostrato sul sito: quello qui sopra con le modifiche salvate dalla pagina /gestione
- * (src/data/gestione.json): prezzi cambiati (null = "prezzo su richiesta") e piatti non disponibili.
- */
-export const menu: MenuCategory[] = baseMenu.map((c) => ({
-  ...c,
-  items: c.items
-    .filter((i) => !gestione.unavailable.includes(i.id))
-    .map((i) => (i.id in gestione.prices ? { ...i, price: gestione.prices[i.id] ?? undefined } : i)),
-}));
-
 /** Le pizze messe in evidenza nella home (per id). */
 export const featuredIds = ["lo-sfizio", "margherita", "diavola", "capricciosa", "bomba", "nord-est"];
 
@@ -994,7 +982,7 @@ export function formatPrice(price: number | undefined, locale: Locale) {
   return new Intl.NumberFormat(intlLocale[locale], { style: "currency", currency: "EUR" }).format(price);
 }
 
-export function getFeatured(): MenuItem[] {
-  const all = menu.flatMap((c) => c.items);
+export function getFeatured(categories: MenuCategory[]): MenuItem[] {
+  const all = categories.flatMap((c) => c.items);
   return featuredIds.map((id) => all.find((i) => i.id === id)).filter((i): i is MenuItem => Boolean(i));
 }
