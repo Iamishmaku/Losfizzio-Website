@@ -59,6 +59,9 @@ Vercel chiama ogni giorno `/api/keepalive`, così il progetto Supabase gratuito 
 Nomi e descrizioni dei piatti (con le traduzioni) restano in `src/data/menu.ts`: un piatto nuovo si aggiunge lì.
 `supabase/seed.sql` si rigenera con `npx tsx scripts/supabase-seed.ts > supabase/seed.sql`.
 
+I cartelli scaricabili (`public/images/qr`) vanno rigenerati con `node scripts/cartelli.js` se cambiano
+il telefono o i link dei QR (le istruzioni sono in cima al file).
+
 ## Allergeni
 
 I 14 allergeni del Regolamento UE 1169/2011, piatto per piatto, si modificano da `/gestionale`.

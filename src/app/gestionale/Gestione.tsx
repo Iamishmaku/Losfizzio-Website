@@ -486,27 +486,52 @@ function QrCards({ qr, phone }: Pick<Props, "qr" | "phone">) {
       <section className={`${styles.card} ${styles.noPrint}`}>
         <h1>QR code da stampare</h1>
         <p className={styles.help}>
-          Il QR del menu apre il sito nella lingua del telefono del cliente. &quot;Stampa i cartelli&quot;
-          prepara un foglio A4 con 4 cartelli da ritagliare (2 menu e 2 recensione). Oppure scarica solo il
-          codice per volantini, cartoni o adesivi.
+          Il QR del menu apre il sito nella lingua del telefono del cliente. Il PDF è un foglio A4 con 4
+          cartelli da ritagliare (2 menu e 2 recensione). Le immagini sono i singoli cartelli, da mandare a
+          chi stampa.
         </p>
         <div className={styles.qrActions}>
           <Button type="button" icon={<Printer />} onClick={() => window.print()}>
             Stampa i cartelli
           </Button>
-          <Button href={download(qr.menu.file)} variant="secondary" download="lo-sfizio-qr-menu.svg">
-            Scarica QR menu
+          <Button href="/images/qr/cartelli-a4.pdf" variant="secondary" download="lo-sfizio-cartelli.pdf">
+            Scarica il PDF
+          </Button>
+          <Button
+            href="/images/qr/cartello-menu.png"
+            variant="secondary"
+            download="lo-sfizio-cartello-menu.png"
+          >
+            Cartello menu
           </Button>
           {qr.review && (
             <Button
-              href={download(qr.review.file)}
+              href="/images/qr/cartello-recensione.png"
               variant="secondary"
-              download="lo-sfizio-qr-recensione.svg"
+              download="lo-sfizio-cartello-recensione.png"
             >
-              Scarica QR recensione
+              Cartello recensione
             </Button>
           )}
         </div>
+        <p className={styles.help}>
+          Solo il codice, per cartoni o adesivi:{" "}
+          <a className={styles.codeLink} href={download(qr.menu.file)} download="lo-sfizio-qr-menu.svg">
+            QR menu
+          </a>
+          {qr.review && (
+            <>
+              {" · "}
+              <a
+                className={styles.codeLink}
+                href={download(qr.review.file)}
+                download="lo-sfizio-qr-recensione.svg"
+              >
+                QR recensione
+              </a>
+            </>
+          )}
+        </p>
       </section>
 
       <div className={styles.sheets}>
