@@ -1,4 +1,4 @@
-/* Stampa dei cartelli QR dalla pagina /gestione: foglio A4 bianco */
+/* Stampa dei cartelli QR dalla pagina /gestionale: foglio A4 bianco */
 @page {
   size: A4;
   margin: 10mm;

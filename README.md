@@ -31,11 +31,11 @@ Serve Node.js 20.9 o superiore.
 
 ## Chiusure straordinarie
 
-Per ferie o chiusure, aggiungi le date dalla pagina `/gestione` (senza Supabase: `closures` in `src/data/gestione.json`, formato `AAAA-MM-GG`, estremi inclusi).
+Per ferie o chiusure, aggiungi le date dalla pagina `/gestionale` (senza Supabase: `closures` in `src/data/gestione.json`, formato `AAAA-MM-GG`, estremi inclusi).
 Durante la chiusura il sito mostra un avviso su tutte le pagine, il badge "Chiuso · riapre …" e un riquadro negli orari;
 il giorno della riapertura gli avvisi spariscono da soli.
 
-## Pagina di gestione (/gestione)
+## Pagina di gestione (/gestionale)
 
 Pagina riservata al titolare (non indicizzata) per cambiare **chiusure, orari, prezzi, piatti disponibili e
 allergeni** e stampare i **cartelli con il QR code** del menu e delle recensioni.
@@ -51,7 +51,7 @@ si può provare tutto ma non salva, e il sito usa i valori di `gestione.json`, `
 3. Authentication → Users → Add user → Create new user (email, password, "Auto Confirm User").
 4. SQL Editor: `insert into public.admins (email) values ('la-tua-email-in-minuscolo');`
 5. Authentication → Sign In / Providers: disattiva "Allow new users to sign up".
-6. Authentication → URL Configuration: Site URL `https://www.losfiziodro.it`, Redirect URL `https://www.losfiziodro.it/gestione`.
+6. Authentication → URL Configuration: Site URL `https://www.losfiziodro.it`, Redirect URL `https://www.losfiziodro.it/gestionale`.
 7. Vercel → Settings → Environment Variables: `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    (la chiave "publishable" o "anon", **mai** la "secret"/"service_role"), poi Redeploy.
 
@@ -61,7 +61,7 @@ Nomi e descrizioni dei piatti (con le traduzioni) restano in `src/data/menu.ts`:
 
 ## Allergeni
 
-I 14 allergeni del Regolamento UE 1169/2011, piatto per piatto, si modificano da `/gestione`.
+I 14 allergeni del Regolamento UE 1169/2011, piatto per piatto, si modificano da `/gestionale`.
 La prima versione (`src/data/allergens.ts`) è ricavata solo dagli ingredienti scritti nel menu: va controllata
 con la pizzeria (impasti, salse, salumi, fritture). Finché non si spunta "Ho controllato gli allergeni",
 il menu mostra l'avviso "versione di prova".

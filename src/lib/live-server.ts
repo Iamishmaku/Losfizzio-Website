@@ -14,7 +14,7 @@ async function rest<T>(path: string): Promise<T> {
 }
 
 /**
- * Dati del titolare dal database, tenuti in cache finché non si salva dalla pagina /gestione
+ * Dati del titolare dal database, tenuti in cache finché non si salva dalla pagina /gestionale
  * (che chiama revalidateTag). Se il database non risponde la pubblicazione si ferma con un errore,
  * così online resta la versione precedente e non compaiono prezzi o orari vecchi.
  */

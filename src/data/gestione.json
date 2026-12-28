@@ -1,5 +1,5 @@
 {
-  "_nota": "Valori di riserva: con Supabase collegato valgono i dati del database, che si cambiano dalla pagina /gestione.",
+  "_nota": "Valori di riserva: con Supabase collegato valgono i dati del database, che si cambiano dalla pagina /gestionale.",
   "closures": [],
   "hours": {
     "winter": {

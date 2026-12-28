@@ -80,7 +80,7 @@ function Login() {
     }
     setBusy(true);
     const { error } = await supabaseBrowser().auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/gestione`,
+      redirectTo: `${window.location.origin}/gestionale`,
     });
     setBusy(false);
     setMessage(

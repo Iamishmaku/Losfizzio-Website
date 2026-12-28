@@ -122,7 +122,7 @@ drop policy if exists "vedo me stesso" on public.admins;
 create policy "vedo me stesso" on public.admins for select to authenticated
   using (email = lower(coalesce(auth.jwt() ->> 'email', '')));
 
--- ─── Salvataggio dalla pagina /gestione (tutto insieme, o niente) ─────────
+-- ─── Salvataggio dalla pagina /gestionale (tutto insieme, o niente) ─────────
 -- p = { items: [{id, price, available, allergens}], hours: {winter: {mon: [...]}, summer: {...}},
 --       closures: [{from, to}], allergensVerified: bool }
 

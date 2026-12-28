@@ -3,7 +3,7 @@ import json from "./gestione.json";
 
 /**
  * Orari, chiusure e prezzi di partenza (src/data/gestione.json), usati solo se Supabase non è collegato.
- * Con il database collegato valgono i dati salvati dalla pagina /gestione.
+ * Con il database collegato valgono i dati salvati dalla pagina /gestionale.
  */
 export interface GestioneData {
   _nota?: string;

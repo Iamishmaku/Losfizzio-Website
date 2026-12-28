@@ -5,7 +5,7 @@ import { dayOrder } from "./site";
 import { gestione } from "./gestione";
 
 /**
- * Dati che il titolare cambia dalla pagina /gestione: stanno nel database Supabase.
+ * Dati che il titolare cambia dalla pagina /gestionale: stanno nel database Supabase.
  * Se Supabase non è configurato, il sito usa i valori scritti nel codice (gestione.json, menu.ts, allergens.ts).
  */
 export interface Schedule {
@@ -90,7 +90,7 @@ export function liveFromRows(rows: LiveRows, local = localLiveData()): LiveData 
 const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-/** Controlla i dati arrivati dalla pagina /gestione. Restituisce i dati puliti oppure il primo errore trovato. */
+/** Controlla i dati arrivati dalla pagina /gestionale. Restituisce i dati puliti oppure il primo errore trovato. */
 export function validateLiveData(
   input: unknown,
   menuIds: Set<string>,

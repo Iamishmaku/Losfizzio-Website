@@ -31,7 +31,7 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/404") return;
   // Pagina riservata al titolare (senza lingua, non indicizzata)
-  if (pathname === "/gestione") return;
+  if (pathname === "/gestionale") return;
 
   // File con estensione
   if (pathname.includes(".")) {

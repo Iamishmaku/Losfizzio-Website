@@ -5,7 +5,7 @@ import { LIVE_TAG } from "@/lib/live-server";
 import { supabaseConfigured, supabaseKey, supabaseUrl } from "@/lib/supabase-config";
 
 /**
- * Salvataggio della pagina /gestione.
+ * Salvataggio della pagina /gestionale.
  * 1. controlla i dati;
  * 2. li salva su Supabase con l'accesso di chi ha fatto il login (il database accetta solo gli admin);
  * 3. aggiorna il sito: le pagine si rigenerano alla visita successiva.

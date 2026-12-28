@@ -78,7 +78,7 @@ export interface MenuCategory {
 const T = "tomato";
 const M = "mozzarella";
 
-/** Il menu come scritto qui sotto, senza le modifiche fatte dalla pagina /gestione. */
+/** Il menu come scritto qui sotto, senza le modifiche fatte dalla pagina /gestionale. */
 export const baseMenu: MenuCategory[] = [
   {
     id: "pizze",
