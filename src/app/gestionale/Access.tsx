@@ -1,23 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { LogIn } from "lucide-react";
 import { liveFromRows, type LiveData, type LiveRows } from "@/data/live";
 import { supabaseBrowser } from "@/lib/supabase-browser";
-import { LogoMark } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
+import { Box } from "./Box";
 import styles from "./Gestione.module.scss";
-
-function Box({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <main className={styles.login}>
-      <LogoMark className={styles.loginMark} />
-      <h1>{title}</h1>
-      {children}
-    </main>
-  );
-}
 
 const signOut = () => void supabaseBrowser().auth.signOut();
 
@@ -52,7 +43,7 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [message, setMessage] = useState<{ kind: "error"; text: string } | null>(null);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -71,26 +62,6 @@ function Login() {
               : "Accesso non riuscito. Riprova tra poco.",
       });
     }
-  }
-
-  async function forgot() {
-    if (!email.trim()) {
-      setMessage({ kind: "error", text: "Scrivi prima la tua email qui sopra." });
-      return;
-    }
-    setBusy(true);
-    const { error } = await supabaseBrowser().auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/gestionale`,
-    });
-    setBusy(false);
-    setMessage(
-      error
-        ? { kind: "error", text: "Non riesco a inviare l'email adesso. Riprova tra poco." }
-        : {
-            kind: "ok",
-            text: "Se l'indirizzo è registrato, ti arriva un'email per scegliere una nuova password.",
-          },
-    );
   }
 
   return (
@@ -124,9 +95,9 @@ function Login() {
         <Button type="submit" icon={<LogIn />} disabled={busy}>
           Entra
         </Button>
-        <button type="button" className={styles.linkBtn} onClick={forgot} disabled={busy}>
+        <Link href="/gestionale/password" className={styles.linkBtn}>
           Password dimenticata?
-        </button>
+        </Link>
       </form>
     </Box>
   );

@@ -382,9 +382,19 @@
   }
 }
 
+.login > .linkBtn {
+  justify-self: center;
+}
+
 .loginMark {
   width: 72px;
   height: 72px;
+}
+
+.loginText {
+  max-width: 360px;
+  color: var(--c-ink-soft);
+  font-weight: 400;
 }
 
 .loginForm {
