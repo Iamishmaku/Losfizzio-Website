@@ -361,6 +361,11 @@ function MenuEditor({
   const q = query.trim().toLowerCase();
   const titles = Object.fromEntries(categories.map((c) => [c.id, c.title]));
   const edited = data.dishes.find((d) => d.id === editing);
+  const removed = categories.flatMap((c) =>
+    [...c.items, ...data.dishes.filter((d) => d.category === c.id)]
+      .filter((i) => data.unavailable.includes(i.id) && (!q || i.name.toLowerCase().includes(q)))
+      .map((i) => ({ id: i.id, name: i.name, category: c.title })),
+  );
 
   function saveDish({ dish, price, allergens }: DishValues) {
     update((d) => {
@@ -373,8 +378,17 @@ function MenuEditor({
     setEditing(null);
   }
 
+  /** Piatto del menu di partenza: si toglie dal sito e resta recuperabile in fondo alla pagina. */
+  function hideDish(id: string, name: string) {
+    if (!window.confirm(`Togliere "${name}" dal menu? Potrai rimetterlo dal fondo di questa pagina.`)) return;
+    update((d) => {
+      if (!d.unavailable.includes(id)) d.unavailable.push(id);
+    });
+  }
+
+  /** Piatto aggiunto dal gestionale: si cancella del tutto. */
   function removeDish(id: string, name: string) {
-    if (!window.confirm(`Eliminare "${name}" dal menu?`)) return;
+    if (!window.confirm(`Eliminare "${name}" per sempre?`)) return;
     update((d) => {
       d.dishes = d.dishes.filter((x) => x.id !== id);
       d.unavailable = d.unavailable.filter((x) => x !== id);
@@ -400,8 +414,8 @@ function MenuEditor({
     <section className={styles.card}>
       <h1>Prezzi e piatti</h1>
       <p className={styles.help}>
-        Cambia un prezzo o togli la spunta a un piatto che non c&apos;è: sparisce dal menu del sito. Prezzo
-        vuoto = &quot;Prezzo su richiesta&quot;. Con &quot;Allergeni&quot; scegli cosa contiene ogni piatto.
+        Cambia i prezzi (vuoto = &quot;Prezzo su richiesta&quot;), scegli gli allergeni o premi
+        &quot;Elimina&quot; per togliere un piatto dal sito. Poi salva.
       </p>
       {!data.dishesReady ? (
         <p className={styles.notice}>
@@ -449,7 +463,7 @@ function MenuEditor({
       {categories.map((c) => {
         const added = data.dishes.filter((d) => d.category === c.id);
         const items = [...c.items, ...added.map((d) => ({ id: d.id, name: d.name }))].filter(
-          (i) => !q || i.name.toLowerCase().includes(q),
+          (i) => !data.unavailable.includes(i.id) && (!q || i.name.toLowerCase().includes(q)),
         );
         if (!items.length) return null;
         return (
@@ -459,26 +473,11 @@ function MenuEditor({
               {items.map((i) => {
                 const price = data.prices[i.id];
                 const before = saved.prices[i.id];
-                const available = !data.unavailable.includes(i.id);
                 const allergens = data.allergens[i.id] ?? [];
                 const open = openId === i.id;
                 const custom = added.some((d) => d.id === i.id);
                 return (
-                  <li key={i.id} data-off={available ? undefined : ""}>
-                    <label className={styles.check}>
-                      <input
-                        type="checkbox"
-                        checked={available}
-                        aria-label={`${i.name}: disponibile`}
-                        onChange={(e) =>
-                          update((d) => {
-                            d.unavailable = e.target.checked
-                              ? d.unavailable.filter((x) => x !== i.id)
-                              : [...d.unavailable, i.id];
-                          })
-                        }
-                      />
-                    </label>
+                  <li key={i.id}>
                     <div className={styles.dish}>
                       <span>{i.name}</span>
                       <div className={styles.dishLinks}>
@@ -491,28 +490,26 @@ function MenuEditor({
                           Allergeni ({allergens.length})
                         </button>
                         {custom && (
-                          <>
-                            <button
-                              type="button"
-                              className={styles.linkBtn}
-                              aria-label={`Modifica ${i.name}`}
-                              onClick={() => {
-                                setEditing(i.id);
-                                window.scrollTo({ top: 0, behavior: "smooth" });
-                              }}
-                            >
-                              Modifica
-                            </button>
-                            <button
-                              type="button"
-                              className={styles.linkBtn}
-                              aria-label={`Elimina ${i.name}`}
-                              onClick={() => removeDish(i.id, i.name)}
-                            >
-                              Elimina
-                            </button>
-                          </>
+                          <button
+                            type="button"
+                            className={styles.linkBtn}
+                            aria-label={`Modifica ${i.name}`}
+                            onClick={() => {
+                              setEditing(i.id);
+                              window.scrollTo({ top: 0, behavior: "smooth" });
+                            }}
+                          >
+                            Modifica
+                          </button>
                         )}
+                        <button
+                          type="button"
+                          className={styles.linkBtn}
+                          aria-label={`Elimina ${i.name}`}
+                          onClick={() => (custom ? removeDish(i.id, i.name) : hideDish(i.id, i.name))}
+                        >
+                          Elimina
+                        </button>
                       </div>
                     </div>
                     {price !== before && before != null && <s className={styles.old}>{euro(before)}</s>}
@@ -557,6 +554,31 @@ function MenuEditor({
           </div>
         );
       })}
+      {removed.length > 0 && (
+        <div className={styles.category}>
+          <h2>Tolti dal menu ({removed.length})</h2>
+          <ul>
+            {removed.map((i) => (
+              <li key={i.id} data-off="">
+                <div className={styles.dish}>
+                  <span>{i.name}</span>
+                  <small className={styles.old}>{i.category}</small>
+                </div>
+                <button
+                  type="button"
+                  className={styles.linkBtn}
+                  aria-label={`Rimetti ${i.name}`}
+                  onClick={() =>
+                    update((d) => void (d.unavailable = d.unavailable.filter((x) => x !== i.id)))
+                  }
+                >
+                  Rimetti nel menu
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

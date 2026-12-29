@@ -4,10 +4,8 @@
   position: relative;
 }
 
+// Ricerca, filtri e categorie restano in cima al menu: scorrendo se ne vanno con la pagina
 .toolbar {
-  position: sticky;
-  top: calc(var(--header-h) + 8px);
-  z-index: 20;
   display: grid;
   gap: 10px;
   padding: 12px;
@@ -159,7 +157,6 @@
 
 .category {
   padding-block: 40px;
-  scroll-margin-top: 110px;
 
   & + & {
     border-top: 2px dashed var(--c-line);
