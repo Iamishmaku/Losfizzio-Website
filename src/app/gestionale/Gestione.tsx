@@ -11,6 +11,7 @@ import { supabaseConfigured } from "@/lib/supabase-config";
 import { LogoMark } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
 import { Access } from "./Access";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { DishForm, type DishValues } from "./DishForm";
 import styles from "./Gestione.module.scss";
 
@@ -378,24 +379,26 @@ function MenuEditor({
     setEditing(null);
   }
 
-  /** Piatto del menu di partenza: si toglie dal sito e resta recuperabile in fondo alla pagina. */
-  function hideDish(id: string, name: string) {
-    if (!window.confirm(`Togliere "${name}" dal menu? Potrai rimetterlo dal fondo di questa pagina.`)) return;
-    update((d) => {
-      if (!d.unavailable.includes(id)) d.unavailable.push(id);
-    });
-  }
+  // Piatto in attesa di conferma per l'eliminazione
+  const [asking, setAsking] = useState<{ id: string; name: string; custom: boolean } | null>(null);
 
-  /** Piatto aggiunto dal gestionale: si cancella del tutto. */
-  function removeDish(id: string, name: string) {
-    if (!window.confirm(`Eliminare "${name}" per sempre?`)) return;
+  /**
+   * I piatti del menu di partenza si tolgono dal sito e restano recuperabili in fondo alla pagina;
+   * quelli aggiunti dal gestionale si cancellano del tutto.
+   */
+  function removeDish({ id, custom }: { id: string; custom: boolean }) {
     update((d) => {
+      if (!custom) {
+        if (!d.unavailable.includes(id)) d.unavailable.push(id);
+        return;
+      }
       d.dishes = d.dishes.filter((x) => x.id !== id);
       d.unavailable = d.unavailable.filter((x) => x !== id);
       delete d.prices[id];
       delete d.allergens[id];
     });
     if (editing === id) setEditing(null);
+    setAsking(null);
   }
 
   function setPrice(id: string, input: HTMLInputElement) {
@@ -506,7 +509,7 @@ function MenuEditor({
                           type="button"
                           className={styles.linkBtn}
                           aria-label={`Elimina ${i.name}`}
-                          onClick={() => (custom ? removeDish(i.id, i.name) : hideDish(i.id, i.name))}
+                          onClick={() => setAsking({ id: i.id, name: i.name, custom })}
                         >
                           Elimina
                         </button>
@@ -554,6 +557,18 @@ function MenuEditor({
           </div>
         );
       })}
+      {asking && (
+        <ConfirmDialog
+          title={`Eliminare "${asking.name}"?`}
+          message={
+            asking.custom
+              ? "Il piatto viene cancellato per sempre. Sparisce dal sito quando salvi."
+              : 'Sparisce dal sito quando salvi. Potrai rimetterlo da "Tolti dal menu", in fondo alla pagina.'
+          }
+          onConfirm={() => removeDish(asking)}
+          onCancel={() => setAsking(null)}
+        />
+      )}
       {removed.length > 0 && (
         <div className={styles.category}>
           <h2>Tolti dal menu ({removed.length})</h2>
