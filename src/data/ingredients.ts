@@ -481,6 +481,10 @@ export const ingredients: Record<string, Ingredient> = {
     },
     allergens: ["glutine", "uova", "latte"],
   },
+  strigoli: {
+    name: { it: "strigoli", en: "strigoli", de: "Strigoli", pl: "strigoli", sk: "strigoli", cs: "strigoli" },
+    allergens: ["glutine"],
+  },
   gnocchi: {
     name: { it: "gnocchi", en: "gnocchi", de: "Gnocchi", pl: "gnocchi", sk: "gnocchi", cs: "gnocchi" },
     allergens: ["glutine"],
@@ -689,6 +693,7 @@ export const ingredientsByCategory: Record<DishCategory, string[]> = {
     "spaghetti",
     "penne",
     "tagliatelle",
+    "strigoli",
     "tortellini-carne",
     "tortellini-ricotta",
     "gnocchi",
