@@ -818,6 +818,30 @@ export const baseMenu: MenuCategory[] = [
         price: 8,
         tags: ["vegetariana"],
       },
+      {
+        id: "pasta-pesto",
+        name: l("Pasta al pesto", "Pasta with pesto", "Pasta mit Pesto"),
+        description: l(
+          "Spaghetti, penne, tagliatelle o strigoli a scelta",
+          "Your choice of spaghetti, penne, tagliatelle or strigoli",
+          "Wahlweise Spaghetti, Penne, Tagliatelle oder Strigoli",
+        ),
+        tags: ["vegetariana"],
+      },
+      {
+        id: "penne-salmone",
+        name: l("Penne al salmone", "Salmon penne", "Penne mit Lachs"),
+      },
+      {
+        id: "pasta-burro-salvia",
+        name: l("Pasta burro e salvia", "Pasta with butter and sage", "Pasta mit Butter und Salbei"),
+        description: l(
+          "Spaghetti, penne, tagliatelle o strigoli a scelta",
+          "Your choice of spaghetti, penne, tagliatelle or strigoli",
+          "Wahlweise Spaghetti, Penne, Tagliatelle oder Strigoli",
+        ),
+        tags: ["vegetariana"],
+      },
     ],
   },
   {

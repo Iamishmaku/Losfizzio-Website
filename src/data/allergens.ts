@@ -158,6 +158,9 @@ export const allergensById: Record<string, Allergen[]> = {
   lasagne: ["glutine", "uova", "latte", "sedano"],
   tagliatelle: ["glutine", "uova"],
   "pasta-burro": ["glutine", "latte"],
+  "pasta-pesto": ["glutine", "uova", "latte", "fruttaGuscio"],
+  "penne-salmone": ["glutine", "pesce"],
+  "pasta-burro-salvia": ["glutine", "uova", "latte"],
 
   // Insalate e antipasti
   "affettato-misto": ["latte"],

@@ -128,7 +128,7 @@ export function DishForm({ initial, categoryTitles, onSubmit, onCancel }: Props)
           <input
             type="text"
             inputMode="decimal"
-            placeholder="vuoto = su richiesta"
+            placeholder="senza prezzo: nascosto"
             value={price}
             onChange={(e) => setPrice(e.target.value)}
           />

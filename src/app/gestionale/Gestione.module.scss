@@ -310,7 +310,7 @@
     padding-block: 6px;
     border-bottom: 1px solid var(--c-line);
 
-    &[data-off] .dish {
+    &[data-off] .dish > span {
       text-decoration: line-through;
       color: var(--c-muted);
     }
@@ -766,4 +766,10 @@
     font-size: rem(22);
     font-weight: 600;
   }
+}
+
+.hidden {
+  font-size: rem(12.5);
+  font-weight: 700;
+  color: var(--c-muted);
 }

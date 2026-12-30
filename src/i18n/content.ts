@@ -141,6 +141,10 @@ export const pl: Phrases = {
   "Tortellini panna e prosciutto": "Tortellini ze śmietaną i szynką",
   "Lasagne alla bolognese": "Lasagne bolognese",
   "Tagliatelle fatte in casa": "Domowe tagliatelle",
+  "Pasta al pesto": "Makaron z pesto",
+  "Penne al salmone": "Penne z łososiem",
+  "Pasta burro e salvia": "Makaron z masłem i szałwią",
+  "Spaghetti, penne, tagliatelle o strigoli a scelta": "Do wyboru spaghetti, penne, tagliatelle lub strigoli",
   "Pasta al burro": "Makaron z masłem",
 
   // Insalate e antipasti
@@ -327,6 +331,10 @@ export const sk: Phrases = {
   "Tortellini panna e prosciutto": "Tortellini so smotanou a šunkou",
   "Lasagne alla bolognese": "Lasagne bolognese",
   "Tagliatelle fatte in casa": "Domáce tagliatelle",
+  "Pasta al pesto": "Cestoviny s pestom",
+  "Penne al salmone": "Penne s lososom",
+  "Pasta burro e salvia": "Cestoviny s maslom a šalviou",
+  "Spaghetti, penne, tagliatelle o strigoli a scelta": "Na výber špagety, penne, tagliatelle alebo strigoli",
   "Pasta al burro": "Cestoviny na masle",
 
   // Insalate e antipasti
@@ -512,6 +520,10 @@ export const cs: Phrases = {
   "Tortellini panna e prosciutto": "Tortellini se smetanou a šunkou",
   "Lasagne alla bolognese": "Lasagne bolognese",
   "Tagliatelle fatte in casa": "Domácí tagliatelle",
+  "Pasta al pesto": "Těstoviny s pestem",
+  "Penne al salmone": "Penne s lososem",
+  "Pasta burro e salvia": "Těstoviny s máslem a šalvějí",
+  "Spaghetti, penne, tagliatelle o strigoli a scelta": "Na výběr špagety, penne, tagliatelle nebo strigoli",
   "Pasta al burro": "Těstoviny na másle",
 
   // Insalate e antipasti

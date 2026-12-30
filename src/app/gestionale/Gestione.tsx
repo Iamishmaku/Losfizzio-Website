@@ -362,17 +362,16 @@ function MenuEditor({
   const q = query.trim().toLowerCase();
   const titles = Object.fromEntries(categories.map((c) => [c.id, c.title]));
   const edited = data.dishes.find((d) => d.id === editing);
-  const removed = categories.flatMap((c) =>
-    [...c.items, ...data.dishes.filter((d) => d.category === c.id)]
-      .filter((i) => data.unavailable.includes(i.id) && (!q || i.name.toLowerCase().includes(q)))
-      .map((i) => ({ id: i.id, name: i.name, category: c.title })),
-  );
 
   function saveDish({ dish, price, allergens }: DishValues) {
     update((d) => {
       const at = d.dishes.findIndex((x) => x.id === dish.id);
       if (at >= 0) d.dishes[at] = dish;
-      else d.dishes.push(dish);
+      else {
+        d.dishes.push(dish);
+        // senza prezzo parte nascosto: si accende con la spunta quando è pronto
+        if (price === null) d.unavailable.push(dish.id);
+      }
       d.prices[dish.id] = price;
       d.allergens[dish.id] = allergens;
     });
@@ -380,18 +379,19 @@ function MenuEditor({
   }
 
   // Piatto in attesa di conferma per l'eliminazione
-  const [asking, setAsking] = useState<{ id: string; name: string; custom: boolean } | null>(null);
+  const [asking, setAsking] = useState<{ id: string; name: string } | null>(null);
 
-  /**
-   * I piatti del menu di partenza si tolgono dal sito e restano recuperabili in fondo alla pagina;
-   * quelli aggiunti dal gestionale si cancellano del tutto.
-   */
-  function removeDish({ id, custom }: { id: string; custom: boolean }) {
+  /** Mostra o nasconde un piatto sul sito. */
+  function setVisible(id: string, visible: boolean) {
     update((d) => {
-      if (!custom) {
-        if (!d.unavailable.includes(id)) d.unavailable.push(id);
-        return;
-      }
+      d.unavailable = d.unavailable.filter((x) => x !== id);
+      if (!visible) d.unavailable.push(id);
+    });
+  }
+
+  /** Cancella del tutto un piatto aggiunto dal gestionale. */
+  function removeDish(id: string) {
+    update((d) => {
       d.dishes = d.dishes.filter((x) => x.id !== id);
       d.unavailable = d.unavailable.filter((x) => x !== id);
       delete d.prices[id];
@@ -417,8 +417,8 @@ function MenuEditor({
     <section className={styles.card}>
       <h1>Prezzi e piatti</h1>
       <p className={styles.help}>
-        Cambia i prezzi (vuoto = &quot;Prezzo su richiesta&quot;), scegli gli allergeni o premi
-        &quot;Elimina&quot; per togliere un piatto dal sito. Poi salva.
+        La spunta a sinistra decide se il piatto si vede sul sito. Cambia i prezzi (vuoto = &quot;Prezzo su
+        richiesta&quot;) e gli allergeni, poi salva.
       </p>
       {!data.dishesReady ? (
         <p className={styles.notice}>
@@ -466,7 +466,7 @@ function MenuEditor({
       {categories.map((c) => {
         const added = data.dishes.filter((d) => d.category === c.id);
         const items = [...c.items, ...added.map((d) => ({ id: d.id, name: d.name }))].filter(
-          (i) => !data.unavailable.includes(i.id) && (!q || i.name.toLowerCase().includes(q)),
+          (i) => !q || i.name.toLowerCase().includes(q),
         );
         if (!items.length) return null;
         return (
@@ -479,10 +479,20 @@ function MenuEditor({
                 const allergens = data.allergens[i.id] ?? [];
                 const open = openId === i.id;
                 const custom = added.some((d) => d.id === i.id);
+                const visible = !data.unavailable.includes(i.id);
                 return (
-                  <li key={i.id}>
+                  <li key={i.id} data-off={visible ? undefined : ""}>
+                    <label className={styles.check}>
+                      <input
+                        type="checkbox"
+                        checked={visible}
+                        aria-label={`${i.name}: visibile sul sito`}
+                        onChange={(e) => setVisible(i.id, e.target.checked)}
+                      />
+                    </label>
                     <div className={styles.dish}>
                       <span>{i.name}</span>
+                      {!visible && <small className={styles.hidden}>Nascosto dal sito</small>}
                       <div className={styles.dishLinks}>
                         <button
                           type="button"
@@ -493,26 +503,28 @@ function MenuEditor({
                           Allergeni ({allergens.length})
                         </button>
                         {custom && (
-                          <button
-                            type="button"
-                            className={styles.linkBtn}
-                            aria-label={`Modifica ${i.name}`}
-                            onClick={() => {
-                              setEditing(i.id);
-                              window.scrollTo({ top: 0, behavior: "smooth" });
-                            }}
-                          >
-                            Modifica
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              className={styles.linkBtn}
+                              aria-label={`Modifica ${i.name}`}
+                              onClick={() => {
+                                setEditing(i.id);
+                                window.scrollTo({ top: 0, behavior: "smooth" });
+                              }}
+                            >
+                              Modifica
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.linkBtn}
+                              aria-label={`Elimina ${i.name}`}
+                              onClick={() => setAsking({ id: i.id, name: i.name })}
+                            >
+                              Elimina
+                            </button>
+                          </>
                         )}
-                        <button
-                          type="button"
-                          className={styles.linkBtn}
-                          aria-label={`Elimina ${i.name}`}
-                          onClick={() => setAsking({ id: i.id, name: i.name, custom })}
-                        >
-                          Elimina
-                        </button>
                       </div>
                     </div>
                     {price !== before && before != null && <s className={styles.old}>{euro(before)}</s>}
@@ -560,39 +572,10 @@ function MenuEditor({
       {asking && (
         <ConfirmDialog
           title={`Eliminare "${asking.name}"?`}
-          message={
-            asking.custom
-              ? "Il piatto viene cancellato per sempre. Sparisce dal sito quando salvi."
-              : 'Sparisce dal sito quando salvi. Potrai rimetterlo da "Tolti dal menu", in fondo alla pagina.'
-          }
-          onConfirm={() => removeDish(asking)}
+          message="Il piatto viene cancellato per sempre. Sparisce dal sito quando salvi. Se vuoi solo nasconderlo, togli la spunta."
+          onConfirm={() => removeDish(asking.id)}
           onCancel={() => setAsking(null)}
         />
-      )}
-      {removed.length > 0 && (
-        <div className={styles.category}>
-          <h2>Tolti dal menu ({removed.length})</h2>
-          <ul>
-            {removed.map((i) => (
-              <li key={i.id} data-off="">
-                <div className={styles.dish}>
-                  <span>{i.name}</span>
-                  <small className={styles.old}>{i.category}</small>
-                </div>
-                <button
-                  type="button"
-                  className={styles.linkBtn}
-                  aria-label={`Rimetti ${i.name}`}
-                  onClick={() =>
-                    update((d) => void (d.unavailable = d.unavailable.filter((x) => x !== i.id)))
-                  }
-                >
-                  Rimetti nel menu
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
       )}
     </section>
   );
