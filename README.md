@@ -64,6 +64,8 @@ Dopo un aggiornamento di `supabase/schema.sql` basta rieseguirlo tutto nel SQL E
 I cartelli scaricabili (`public/images/qr`) vanno rigenerati con `node scripts/cartelli.js` se cambiano
 il telefono o i link dei QR (le istruzioni sono in cima al file).
 
+`/gestionale/demo` è una copia dimostrativa senza accesso: mostra i dati pubblici e non salva niente.
+
 ## Allergeni
 
 I 14 allergeni del Regolamento UE 1169/2011, piatto per piatto, si modificano da `/gestionale`.

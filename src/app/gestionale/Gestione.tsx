@@ -61,8 +61,8 @@ const euro = (n: number) => n.toFixed(2).replace(".", ",");
 type Status = { kind: "idle" } | { kind: "saving" } | { kind: "ok" | "error" | "demo"; text: string };
 
 /** Con il database collegato serve l'accesso; senza, la pagina è una prova che non salva niente. */
-export function Gestione(props: Props) {
-  if (!supabaseConfigured) return <Panel {...props} initial={localLiveData()} email={null} />;
+export function Gestione({ demo, ...props }: Props & { demo?: LiveData }) {
+  if (demo || !supabaseConfigured) return <Panel {...props} initial={demo ?? localLiveData()} email={null} />;
   return <Access>{(data, email) => <Panel {...props} initial={data} email={email} />}</Access>;
 }
 
@@ -92,7 +92,7 @@ function Panel({
     if (email === null) {
       setStatus({
         kind: "demo",
-        text: "Questa è la versione di prova: le modifiche non vengono salvate. Quando la attiviamo, da qui il sito si aggiorna in pochi secondi.",
+        text: "Questa è una dimostrazione: non viene salvato niente e il sito non cambia.",
       });
       return;
     }
@@ -146,7 +146,7 @@ function Panel({
 
       {email === null && (
         <p className={`${styles.demo} ${styles.noPrint}`}>
-          <strong>Versione di prova.</strong> Puoi provare tutto, ma le modifiche non vengono salvate.
+          <strong>Dimostrazione.</strong> Puoi provare tutto: non viene salvato niente e il sito non cambia.
         </p>
       )}
 
