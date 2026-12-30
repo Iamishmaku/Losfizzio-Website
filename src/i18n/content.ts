@@ -165,6 +165,8 @@ export const pl: Phrases = {
   "Speck & gorgonzola": "Speck i gorgonzola",
 
   // Kebab ed extra
+  "Carne di kebab, insalata verde, cappuccio, pomodoro, salsa piccante, ketchup, maionese":
+    "Mięso kebab, sałata, biała kapusta, pomidory, ostry sos, keczup, majonez",
   "Panino kebab": "Kebab w bułce",
   "Piadina kebab": "Kebab w placku",
   "Patatine fritte": "Frytki",
@@ -349,6 +351,8 @@ export const sk: Phrases = {
   "Speck & gorgonzola": "Speck a gorgonzola",
 
   // Kebab ed extra
+  "Carne di kebab, insalata verde, cappuccio, pomodoro, salsa piccante, ketchup, maionese":
+    "Kebabové mäso, hlávkový šalát, biela kapusta, paradajky, pikantná omáčka, kečup, majonéza",
   "Panino kebab": "Kebab v žemli",
   "Piadina kebab": "Kebab v placke",
   "Patatine fritte": "Hranolky",
@@ -532,6 +536,8 @@ export const cs: Phrases = {
   "Speck & gorgonzola": "Speck a gorgonzola",
 
   // Kebab ed extra
+  "Carne di kebab, insalata verde, cappuccio, pomodoro, salsa piccante, ketchup, maionese":
+    "Kebabové maso, hlávkový salát, bílé zelí, rajčata, pikantní omáčka, kečup, majonéza",
   "Panino kebab": "Kebab v housce",
   "Piadina kebab": "Kebab v placce",
   "Patatine fritte": "Hranolky",

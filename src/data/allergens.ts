@@ -175,8 +175,8 @@ export const allergensById: Record<string, Allergen[]> = {
   "piadina-speck-gorgonzola": ["glutine", "latte"],
 
   // Extra
-  "panino-kebab": ["glutine"],
-  "piadina-kebab": ["glutine"],
+  "panino-kebab": ["glutine", "uova"],
+  "piadina-kebab": ["glutine", "uova"],
   "panini-farciti": ["glutine"],
   toast: ["glutine", "latte"],
   "cotoletta-patate": ["glutine", "uova"],

@@ -938,8 +938,26 @@ export const baseMenu: MenuCategory[] = [
     id: "extra",
     title: l("Kebab ed extra", "Kebab & more", "Kebab & mehr"),
     items: [
-      { id: "panino-kebab", name: l("Panino kebab", "Kebab sandwich", "Kebab im Brot"), price: 6.5 },
-      { id: "piadina-kebab", name: l("Piadina kebab", "Kebab wrap", "Kebab-Piadina"), price: 6.5 },
+      {
+        id: "panino-kebab",
+        name: l("Panino kebab", "Kebab sandwich", "Kebab im Brot"),
+        description: l(
+          "Carne di kebab, insalata verde, cappuccio, pomodoro, salsa piccante, ketchup, maionese",
+          "Kebab meat, green salad, white cabbage, tomato, hot sauce, ketchup, mayonnaise",
+          "Kebabfleisch, Blattsalat, Weißkraut, Tomaten, scharfe Soße, Ketchup, Mayonnaise",
+        ),
+        price: 6.5,
+      },
+      {
+        id: "piadina-kebab",
+        name: l("Piadina kebab", "Kebab wrap", "Kebab-Piadina"),
+        description: l(
+          "Carne di kebab, insalata verde, cappuccio, pomodoro, salsa piccante, ketchup, maionese",
+          "Kebab meat, green salad, white cabbage, tomato, hot sauce, ketchup, mayonnaise",
+          "Kebabfleisch, Blattsalat, Weißkraut, Tomaten, scharfe Soße, Ketchup, Mayonnaise",
+        ),
+        price: 6.5,
+      },
       {
         id: "patatine-fritte",
         name: l("Patatine fritte", "French fries", "Pommes frites"),
