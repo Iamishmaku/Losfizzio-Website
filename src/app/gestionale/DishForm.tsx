@@ -11,7 +11,7 @@ import {
   type CustomDish,
   type DishCategory,
 } from "@/data/dishes";
-import { ingredients } from "@/data/ingredients";
+import { ingredients, ingredientsByCategory } from "@/data/ingredients";
 import { Button } from "@/components/ui/Button";
 import styles from "./Gestione.module.scss";
 
@@ -29,7 +29,15 @@ interface Props {
   onCancel: () => void;
 }
 
-const ALL = Object.entries(ingredients);
+const ALL = Object.keys(ingredients);
+
+const EXAMPLES: Record<DishCategory, string> = {
+  pizze: "es. Tirolese",
+  primi: "es. Spaghetti allo scoglio",
+  insalate: "es. Insalata greca",
+  piadine: "es. Piadina rustica",
+  extra: "es. Panino con cotoletta",
+};
 
 export function DishForm({ initial, categoryTitles, onSubmit, onCancel }: Props) {
   const [category, setCategory] = useState<DishCategory>(initial?.dish.category ?? "pizze");
@@ -61,6 +69,13 @@ export function DishForm({ initial, categoryTitles, onSubmit, onCancel }: Props)
   };
   const preview = dishToMenuItem(dish).description?.it;
   const q = query.trim().toLowerCase();
+  // Senza ricerca: gli ingredienti della categoria (più quelli già scelti); cercando: tutti
+  const listed = q
+    ? ALL.filter((k) => ingredients[k].name.it.toLowerCase().includes(q) || chosen.includes(k))
+    : [
+        ...ingredientsByCategory[category],
+        ...chosen.filter((k) => !ingredientsByCategory[category].includes(k)),
+      ];
 
   function toggle(key: string) {
     setChosen((list) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]));
@@ -100,7 +115,7 @@ export function DishForm({ initial, categoryTitles, onSubmit, onCancel }: Props)
           <input
             type="text"
             maxLength={60}
-            placeholder="es. Tirolese"
+            placeholder={EXAMPLES[category]}
             value={name}
             onChange={(e) => {
               setName(e.target.value);
@@ -130,17 +145,15 @@ export function DishForm({ initial, categoryTitles, onSubmit, onCancel }: Props)
           onChange={(e) => setQuery(e.target.value)}
         />
         <div className={styles.chips}>
-          {ALL.filter(([key, i]) => !q || i.name.it.toLowerCase().includes(q) || chosen.includes(key)).map(
-            ([key, i]) => {
-              const on = chosen.includes(key);
-              return (
-                <button key={key} type="button" aria-pressed={on} onClick={() => toggle(key)}>
-                  {on ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
-                  {i.name.it}
-                </button>
-              );
-            },
-          )}
+          {listed.map((key) => {
+            const on = chosen.includes(key);
+            return (
+              <button key={key} type="button" aria-pressed={on} onClick={() => toggle(key)}>
+                {on ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
+                {ingredients[key].name.it}
+              </button>
+            );
+          })}
         </div>
         <label>
           Altri ingredienti non in elenco (compaiono così in tutte le lingue)
