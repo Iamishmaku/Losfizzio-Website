@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { livePartners, type PartnerRow } from "@/data/partner-cards";
 import { liveFromRows, localLiveData, type LiveData, type LiveRows } from "@/data/live";
 import { supabaseConfigured, supabaseKey, supabaseUrl } from "./supabase-config";
 
@@ -45,4 +46,25 @@ export async function getLiveData(): Promise<LiveData> {
     restDishes(),
   ]);
   return liveFromRows({ items, hours, closures, settings, dishes }, local);
+}
+
+/** Le schede delle attività amiche salvate dal gestionale: null se la tabella non c'è ancora. */
+export async function getPartnerCards(): Promise<PartnerRow[] | null> {
+  "use cache";
+  cacheTag(LIVE_TAG);
+  cacheLife("max");
+
+  if (!supabaseConfigured) return [];
+  const res = await fetch(`${supabaseUrl}/rest/v1/partner_cards?select=id,data,visible`, {
+    headers: { apikey: supabaseKey, Accept: "application/json" },
+    cache: "no-store",
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Supabase partner_cards: ${res.status} ${await res.text()}`);
+  return (await res.json()) as PartnerRow[];
+}
+
+/** Le attività amiche da mostrare sul sito. */
+export async function getPartners() {
+  return livePartners(await getPartnerCards());
 }

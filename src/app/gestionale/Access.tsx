@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { LogIn } from "lucide-react";
 import { liveFromRows, type LiveData, type LiveRows } from "@/data/live";
+import type { PartnerRow } from "@/data/partner-cards";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { Button } from "@/components/ui/Button";
 import { Box } from "./Box";
@@ -16,7 +17,7 @@ const signOut = () => void supabaseBrowser().auth.signOut();
  * Mostra l'editor solo a chi ha fatto l'accesso con un account autorizzato (tabella "admins").
  * È solo la porta d'ingresso: a impedire davvero le modifiche sono le regole del database.
  */
-export function Access({ children }: { children: (data: LiveData, email: string) => ReactNode }) {
+export function Access({ children }: { children: (session: Signed, email: string) => ReactNode }) {
   // undefined = sto ancora controllando
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [recovery, setRecovery] = useState(false);
@@ -144,14 +145,34 @@ function NewPassword({ onDone }: { onDone: () => void }) {
   );
 }
 
+/** Chi è entrato: il titolare (tutto il sito) oppure un'attività amica (solo la sua scheda). */
+export type Signed =
+  | { role: "admin"; data: LiveData; cards: PartnerRow[] | null }
+  | { role: "partner"; ids: string[]; cards: PartnerRow[] | null };
+
 type Loaded =
-  { kind: "loading" } | { kind: "denied" } | { kind: "error" } | { kind: "ready"; data: LiveData };
+  { kind: "loading" } | { kind: "denied" } | { kind: "error" } | { kind: "ready"; session: Signed };
+
+const missingTable = (code?: string) => code === "PGRST205" || code === "42P01";
+
+/** Le schede partner salvate: null se la tabella non c'è ancora. */
+async function loadCards(): Promise<PartnerRow[] | null> {
+  const res = await supabaseBrowser().from("partner_cards").select("id,data,visible");
+  if (res.error && !missingTable(res.error.code)) throw res.error;
+  return res.error ? null : (res.data as PartnerRow[]);
+}
 
 async function load(): Promise<Loaded> {
   const db = supabaseBrowser();
   const admin = await db.from("admins").select("email").maybeSingle();
   if (admin.error) return { kind: "error" };
-  if (!admin.data) return { kind: "denied" };
+  if (!admin.data) {
+    const mine = await db.from("partner_editors").select("partner_id");
+    if (mine.error && !missingTable(mine.error.code)) return { kind: "error" };
+    const ids = (mine.data ?? []).map((r) => r.partner_id as string);
+    if (!ids.length) return { kind: "denied" };
+    return { kind: "ready", session: { role: "partner", ids, cards: await loadCards() } };
+  }
 
   const [items, hours, closures, settings, dishes] = await Promise.all([
     db.from("menu_items").select("id,price,available,allergens"),
@@ -171,7 +192,7 @@ async function load(): Promise<Loaded> {
     settings: settings.data,
     dishes: noDishes ? null : dishes.data,
   } as LiveRows;
-  return { kind: "ready", data: liveFromRows(rows) };
+  return { kind: "ready", session: { role: "admin", data: liveFromRows(rows), cards: await loadCards() } };
 }
 
 function Loader({
@@ -179,7 +200,7 @@ function Loader({
   children,
 }: {
   email: string;
-  children: (data: LiveData, email: string) => ReactNode;
+  children: (session: Signed, email: string) => ReactNode;
 }) {
   const [state, setState] = useState<Loaded>({ kind: "loading" });
 
@@ -195,7 +216,7 @@ function Loader({
     };
   }, []);
 
-  if (state.kind === "ready") return children(state.data, email);
+  if (state.kind === "ready") return children(state.session, email);
   if (state.kind === "loading") return <Box title="Carico i dati…">{null}</Box>;
   return (
     <Box title={state.kind === "denied" ? "Account non autorizzato" : "Qualcosa non va"}>

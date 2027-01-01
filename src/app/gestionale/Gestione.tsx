@@ -2,15 +2,29 @@
 
 import Link from "next/link";
 import { Fragment, useMemo, useState, useSyncExternalStore } from "react";
-import { CalendarX, Clock, LogOut, Plus, Printer, QrCode, Save, Trash2, UtensilsCrossed } from "lucide-react";
+import {
+  CalendarX,
+  Clock,
+  Handshake,
+  LogOut,
+  Plus,
+  Printer,
+  QrCode,
+  Save,
+  Trash2,
+  UtensilsCrossed,
+} from "lucide-react";
 import { allergenKeys, allergenNames } from "@/data/allergens";
 import { localLiveData, type LiveData } from "@/data/live";
+import type { PartnerRow } from "@/data/partner-cards";
+import { partners } from "@/data/partners";
 import type { DayKey, Season, TimeSlot } from "@/data/site";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { supabaseConfigured } from "@/lib/supabase-config";
 import { LogoMark } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
 import { Access } from "./Access";
+import { PartnerArea, PartnerCards } from "./PartnerCards";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { DishForm, type DishValues } from "./DishForm";
 import styles from "./Gestione.module.scss";
@@ -30,12 +44,13 @@ interface Props {
   phone: string;
 }
 
-type Tab = "chiusure" | "orari" | "menu" | "qr";
+type Tab = "chiusure" | "orari" | "menu" | "partner" | "qr";
 
 const TABS: { id: Tab; label: string; icon: typeof Clock }[] = [
   { id: "chiusure", label: "Chiusure", icon: CalendarX },
   { id: "orari", label: "Orari", icon: Clock },
   { id: "menu", label: "Prezzi e piatti", icon: UtensilsCrossed },
+  { id: "partner", label: "Partner", icon: Handshake },
   { id: "qr", label: "QR code", icon: QrCode },
 ];
 
@@ -61,18 +76,41 @@ const euro = (n: number) => n.toFixed(2).replace(".", ",");
 type Status = { kind: "idle" } | { kind: "saving" } | { kind: "ok" | "error" | "demo"; text: string };
 
 /** Con il database collegato serve l'accesso; senza, la pagina è una prova che non salva niente. */
-export function Gestione({ demo, ...props }: Props & { demo?: LiveData }) {
-  if (demo || !supabaseConfigured) return <Panel {...props} initial={demo ?? localLiveData()} email={null} />;
-  return <Access>{(data, email) => <Panel {...props} initial={data} email={email} />}</Access>;
+export function Gestione({
+  demo,
+  demoCards,
+  ...props
+}: Props & { demo?: LiveData; demoCards?: PartnerRow[] | null }) {
+  if (demo || !supabaseConfigured)
+    return (
+      <Panel
+        {...props}
+        initial={demo ?? localLiveData()}
+        cards={demoCards === undefined ? [] : demoCards}
+        email={null}
+      />
+    );
+  return (
+    <Access>
+      {(session, email) =>
+        session.role === "partner" ? (
+          <PartnerArea email={email} ids={session.ids} rows={session.cards} />
+        ) : (
+          <Panel {...props} initial={session.data} cards={session.cards} email={email} />
+        )
+      }
+    </Access>
+  );
 }
 
 function Panel({
   initial,
+  cards: initialCards,
   email,
   categories,
   qr,
   phone,
-}: Props & { initial: LiveData; email: string | null }) {
+}: Props & { initial: LiveData; cards: PartnerRow[] | null; email: string | null }) {
   const [tab, setTab] = useState<Tab>("chiusure");
   const [saved, setSaved] = useState<LiveData>(initial);
   const [data, setData] = useState<LiveData>(initial);
@@ -163,10 +201,14 @@ function Panel({
         {tab === "chiusure" && <Closures data={data} update={update} />}
         {tab === "orari" && <Hours data={data} update={update} />}
         {tab === "menu" && <MenuEditor data={data} saved={saved} update={update} categories={categories} />}
+        {/* Resta montata (solo nascosta): così cambiando sezione non si perde quello che si sta scrivendo */}
+        <div hidden={tab !== "partner"} className={styles.partnerList}>
+          <PartnerCards rows={initialCards} ids={partners.map((p) => p.id)} admin demo={email === null} />
+        </div>
         {tab === "qr" && <QrCards qr={qr} phone={phone} />}
       </main>
 
-      {tab !== "qr" && (
+      {tab !== "qr" && tab !== "partner" && (
         <footer className={`${styles.saveBar} ${styles.noPrint}`}>
           <div className={styles.saveRow}>
             {status.kind !== "idle" && status.kind !== "saving" && (

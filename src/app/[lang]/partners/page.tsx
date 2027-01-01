@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Bike, Clock, Globe, Mail, MapPin, Phone } from "lucide-react";
-import { displayUrl, instagramHandle, partnerAddress, partnerMapsLink, partners } from "@/data/partners";
+import { displayUrl, instagramHandle, partnerAddress, partnerMapsLink } from "@/data/partners";
+import { getPartners } from "@/lib/live-server";
 import { site, telLink } from "@/data/site";
 import { locales, localePath, ogLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -48,10 +49,11 @@ export default async function PartnersPage() {
   const locale = await getLocale();
   const dict = await getDictionary();
   const t = dict.partnersPage;
+  const partners = await getPartners();
 
   return (
     <div className={styles.page}>
-      <PartnersJsonLd locale={locale} dict={dict} />
+      <PartnersJsonLd locale={locale} dict={dict} partners={partners} />
       <div className="container">
         <SectionHeading as="h1" eyebrow={t.eyebrow} title={<Rich text={t.title} />} intro={t.intro} />
 

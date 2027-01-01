@@ -1,8 +1,8 @@
 import { dayOrder, fullAddress, site, type DayKey } from "@/data/site";
 import { formatPrice } from "@/data/menu";
 import { buildMenu, type LiveData } from "@/data/live";
-import { getLiveData } from "@/lib/live-server";
-import { partnerAddress, partners } from "@/data/partners";
+import { getLiveData, getPartners } from "@/lib/live-server";
+import { partnerAddress, type Partner } from "@/data/partners";
 import { it } from "@/i18n/dictionaries/it";
 import { locales } from "@/i18n/config";
 import { BUILD_DATE } from "@/lib/build-date";
@@ -19,7 +19,7 @@ function hoursBlock(live: LiveData, season: "winter" | "summer") {
     .join("\n");
 }
 
-function build(live: LiveData) {
+function build(live: LiveData, partners: Partner[]) {
   const menu = buildMenu(live);
   const url = site.url;
   const page = (path: string) => locales.map((l) => `[${l.toUpperCase()}](${url}/${l}${path})`).join(" · ");
@@ -120,7 +120,7 @@ ${menuText}
 }
 
 export async function GET() {
-  return new Response(build(await getLiveData()), {
+  return new Response(build(await getLiveData(), await getPartners()), {
     headers: { "Content-Type": "text/markdown; charset=utf-8" },
   });
 }

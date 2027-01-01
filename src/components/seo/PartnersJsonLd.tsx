@@ -1,4 +1,4 @@
-import { partners } from "@/data/partners";
+import type { Partner } from "@/data/partners";
 import { site } from "@/data/site";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/it";
@@ -7,7 +7,15 @@ import type { Dictionary } from "@/i18n/dictionaries/it";
  * Dati strutturati schema.org della pagina /partners: la pagina, il percorso di navigazione (breadcrumb)
  * e l'elenco delle attività amiche con indirizzo e contatti, nella lingua della pagina.
  */
-export function PartnersJsonLd({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+export function PartnersJsonLd({
+  locale,
+  dict,
+  partners,
+}: {
+  locale: Locale;
+  dict: Dictionary;
+  partners: Partner[];
+}) {
   const homeUrl = `${site.url}/${locale}`;
   const pageUrl = `${homeUrl}/partners`;
 
@@ -72,7 +80,7 @@ export function PartnersJsonLd({ locale, dict }: { locale: Locale; dict: Diction
   return (
     <script
       type="application/ld+json"
-      // Il contenuto è generato solo da dati statici del progetto
+      // "<" è scritto come \u003c: i testi delle schede non possono chiudere lo script
       dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
     />
   );

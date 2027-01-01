@@ -66,6 +66,15 @@ il telefono o i link dei QR (le istruzioni sono in cima al file).
 
 `/gestionale/demo` è una copia dimostrativa senza accesso: mostra i dati pubblici e non salva niente.
 
+## Schede dei partner
+
+Le attività amiche possono modificare la propria scheda della pagina Partner da `/gestionale`, con un accesso
+che vede solo quella (il titolare le modifica tutte dalla sezione "Partner" e può nasconderle).
+Per creare un accesso: Supabase → Authentication → Add user, poi nel SQL Editor
+`insert into public.partner_editors (email, partner_id) values ('email-in-minuscolo', 'lelettrica');`
+(oppure `'elias-adventure-park'`). Per toglierlo: `delete from public.partner_editors where email = '...';`.
+I valori di partenza, i loghi e le attività nuove stanno in `src/data/partners.ts`.
+
 ## Allergeni
 
 I 14 allergeni del Regolamento UE 1169/2011, piatto per piatto, si modificano da `/gestionale`.

@@ -74,6 +74,21 @@ create table if not exists public.custom_dishes (
   sort integer not null default 0
 );
 
+-- Schede delle attività amiche salvate dal gestionale (i valori di partenza sono in src/data/partners.ts).
+create table if not exists public.partner_cards (
+  id text primary key check (id ~ '^[a-z0-9-]{1,40}$'),
+  data jsonb not null default '{}' check (jsonb_typeof(data) = 'object' and length(data::text) <= 12000),
+  visible boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+
+-- Accessi "partner": ogni email può modificare solo la scheda indicata.
+create table if not exists public.partner_editors (
+  email text not null check (email = lower(email)),
+  partner_id text not null,
+  primary key (email, partner_id)
+);
+
 -- Chi può modificare: email degli account autorizzati.
 create table if not exists public.admins (
   email text primary key check (email = lower(email))
@@ -141,6 +156,60 @@ grant select on public.admins to authenticated;
 drop policy if exists "vedo me stesso" on public.admins;
 create policy "vedo me stesso" on public.admins for select to authenticated
   using (email = lower(coalesce(auth.jwt() ->> 'email', '')));
+
+-- ─── Schede dei partner ───────────────────────────────────────────────────
+
+create or replace function public.can_edit_partner(p text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select public.is_admin() or exists (
+    select 1 from public.partner_editors e
+    where e.partner_id = p and e.email = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+
+-- Solo un amministratore può nascondere o rimettere una scheda.
+create or replace function public.guard_partner_card()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then
+    new.visible := case when tg_op = 'UPDATE' then old.visible else true end;
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists guard_partner_card on public.partner_cards;
+create trigger guard_partner_card before insert or update on public.partner_cards
+  for each row execute function public.guard_partner_card();
+
+alter table public.partner_cards enable row level security;
+alter table public.partner_editors enable row level security;
+
+drop policy if exists "lettura pubblica" on public.partner_cards;
+create policy "lettura pubblica" on public.partner_cards for select to anon, authenticated using (true);
+drop policy if exists "nuova scheda" on public.partner_cards;
+create policy "nuova scheda" on public.partner_cards for insert to authenticated
+  with check (public.can_edit_partner(id));
+drop policy if exists "modifica scheda" on public.partner_cards;
+create policy "modifica scheda" on public.partner_cards for update to authenticated
+  using (public.can_edit_partner(id)) with check (public.can_edit_partner(id));
+drop policy if exists "vedo i miei accessi" on public.partner_editors;
+create policy "vedo i miei accessi" on public.partner_editors for select to authenticated
+  using (email = lower(coalesce(auth.jwt() ->> 'email', '')));
+
+revoke all on public.partner_cards, public.partner_editors from anon, authenticated;
+grant select on public.partner_cards to anon, authenticated;
+grant insert, update on public.partner_cards to authenticated;
+grant select on public.partner_editors to authenticated;
 
 -- ─── Salvataggio dalla pagina /gestionale (tutto insieme, o niente) ─────────
 -- p = { items: [{id, price, available, allergens}], hours: {winter: {mon: [...]}, summer: {...}},
