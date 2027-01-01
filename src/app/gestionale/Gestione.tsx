@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Fragment, useMemo, useState, useSyncExternalStore } from "react";
 import {
   CalendarX,
@@ -11,6 +10,7 @@ import {
   Printer,
   QrCode,
   Save,
+  Settings,
   Trash2,
   UtensilsCrossed,
 } from "lucide-react";
@@ -18,6 +18,7 @@ import { allergenKeys, allergenNames } from "@/data/allergens";
 import { localLiveData, type LiveData } from "@/data/live";
 import type { PartnerRow } from "@/data/partner-cards";
 import { partners } from "@/data/partners";
+import { site } from "@/data/site";
 import type { DayKey, Season, TimeSlot } from "@/data/site";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { supabaseConfigured } from "@/lib/supabase-config";
@@ -27,6 +28,7 @@ import { Access } from "./Access";
 import { PartnerArea, PartnerCards } from "./PartnerCards";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { DishForm, type DishValues } from "./DishForm";
+import { Security } from "./Security";
 import styles from "./Gestione.module.scss";
 
 interface Category {
@@ -44,7 +46,7 @@ interface Props {
   phone: string;
 }
 
-type Tab = "chiusure" | "orari" | "menu" | "partner" | "qr";
+type Tab = "chiusure" | "orari" | "menu" | "partner" | "qr" | "impostazioni";
 
 const TABS: { id: Tab; label: string; icon: typeof Clock }[] = [
   { id: "chiusure", label: "Chiusure", icon: CalendarX },
@@ -52,6 +54,7 @@ const TABS: { id: Tab; label: string; icon: typeof Clock }[] = [
   { id: "menu", label: "Prezzi e piatti", icon: UtensilsCrossed },
   { id: "partner", label: "Partner", icon: Handshake },
   { id: "qr", label: "QR code", icon: QrCode },
+  { id: "impostazioni", label: "Impostazioni", icon: Settings },
 ];
 
 const DAYS: { key: DayKey; label: string }[] = [
@@ -165,9 +168,9 @@ function Panel({
           </div>
         </div>
         <div className={styles.topLinks}>
-          <Link href="/" className={styles.back}>
+          <a href={site.url} className={styles.back}>
             Vai al sito
-          </Link>
+          </a>
           {email !== null && (
             <button
               type="button"
@@ -206,9 +209,10 @@ function Panel({
           <PartnerCards rows={initialCards} ids={partners.map((p) => p.id)} admin demo={email === null} />
         </div>
         {tab === "qr" && <QrCards qr={qr} phone={phone} />}
+        {tab === "impostazioni" && <Security email={email} />}
       </main>
 
-      {tab !== "qr" && tab !== "partner" && (
+      {tab !== "qr" && tab !== "partner" && tab !== "impostazioni" && (
         <footer className={`${styles.saveBar} ${styles.noPrint}`}>
           <div className={styles.saveRow}>
             {status.kind !== "idle" && status.kind !== "saving" && (

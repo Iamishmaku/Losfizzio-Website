@@ -831,3 +831,65 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.settingsForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  max-width: 420px;
+
+  label {
+    display: grid;
+    gap: 6px;
+    font-size: rem(14);
+    font-weight: 600;
+
+    input {
+      width: 100%;
+    }
+  }
+}
+
+.factors {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--c-line);
+
+    > svg {
+      width: 22px;
+      height: 22px;
+      flex: none;
+      color: var(--c-basil);
+    }
+
+    small {
+      display: block;
+      color: var(--c-muted);
+    }
+  }
+}
+
+.totpQr {
+  width: 200px;
+  height: 200px;
+  padding: 8px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.secret {
+  display: block;
+  margin-top: 6px;
+  font-size: rem(15);
+  word-break: break-all;
+  user-select: all;
+}

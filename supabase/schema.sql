@@ -96,6 +96,18 @@ create table if not exists public.admins (
 
 -- ─── Sicurezza (Row Level Security) ───────────────────────────────────────
 
+-- Chi ha attivato la verifica in due passaggi può modificare solo dopo aver inserito il codice.
+create or replace function public.mfa_ok()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
+    or not exists (select 1 from auth.mfa_factors f where f.user_id = auth.uid() and f.status = 'verified');
+$$;
+
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -103,7 +115,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select exists (
+  select public.mfa_ok() and exists (
     select 1 from public.admins a
     where a.email = lower(coalesce(auth.jwt() ->> 'email', ''))
   );
@@ -166,10 +178,10 @@ stable
 security definer
 set search_path = ''
 as $$
-  select public.is_admin() or exists (
+  select public.is_admin() or (public.mfa_ok() and exists (
     select 1 from public.partner_editors e
     where e.partner_id = p and e.email = lower(coalesce(auth.jwt() ->> 'email', ''))
-  );
+  ));
 $$;
 
 -- Solo un amministratore può nascondere o rimettere una scheda.

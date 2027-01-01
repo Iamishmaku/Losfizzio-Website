@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { LogOut, Save } from "lucide-react";
+import { Handshake, LogOut, Save, Settings } from "lucide-react";
 import {
   applyFields,
   baseFields,
@@ -11,9 +10,11 @@ import {
   type PartnerRow,
 } from "@/data/partner-cards";
 import { partners, type Partner } from "@/data/partners";
+import { site } from "@/data/site";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { LogoMark } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
+import { Security } from "./Security";
 import styles from "./Gestione.module.scss";
 
 interface Props {
@@ -209,6 +210,7 @@ export function PartnerArea({
   ids: string[];
   rows: PartnerRow[] | null;
 }) {
+  const [settings, setSettings] = useState(false);
   return (
     <div className={styles.page}>
       <header className={styles.top}>
@@ -220,9 +222,9 @@ export function PartnerArea({
           </div>
         </div>
         <div className={styles.topLinks}>
-          <Link href={`/it/partners#${ids[0]}`} className={styles.back}>
+          <a href={`${site.url}/it/partners#${ids[0]}`} className={styles.back}>
             Vedi sul sito
-          </Link>
+          </a>
           <button
             type="button"
             className={styles.iconBtn}
@@ -234,8 +236,22 @@ export function PartnerArea({
           </button>
         </div>
       </header>
+      <nav className={styles.tabs} aria-label="Sezioni">
+        <button type="button" aria-pressed={!settings} onClick={() => setSettings(false)}>
+          <Handshake aria-hidden="true" />
+          La mia scheda
+        </button>
+        <button type="button" aria-pressed={settings} onClick={() => setSettings(true)}>
+          <Settings aria-hidden="true" />
+          Impostazioni
+        </button>
+      </nav>
       <main className={styles.main}>
-        <PartnerCards rows={rows} ids={ids} admin={false} demo={false} />
+        {/* La scheda resta montata: passando alle impostazioni non si perde quello che si sta scrivendo */}
+        <div hidden={settings} className={styles.partnerList}>
+          <PartnerCards rows={rows} ids={ids} admin={false} demo={false} />
+        </div>
+        {settings && <Security email={email} />}
       </main>
     </div>
   );

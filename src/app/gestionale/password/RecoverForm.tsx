@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Send } from "lucide-react";
+import { adminHome } from "@/lib/admin-url";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { supabaseConfigured } from "@/lib/supabase-config";
 import { Button } from "@/components/ui/Button";
@@ -24,7 +25,7 @@ export function RecoverForm() {
     setBusy(true);
     setError("");
     const { error: failed } = await supabaseBrowser().auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/gestionale`,
+      redirectTo: adminHome(),
     });
     setBusy(false);
     if (!failed) return setSent(true);

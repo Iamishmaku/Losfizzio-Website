@@ -66,6 +66,18 @@ il telefono o i link dei QR (le istruzioni sono in cima al file).
 
 `/gestionale/demo` è una copia dimostrativa senza accesso: mostra i dati pubblici e non salva niente.
 
+## Sicurezza e indirizzo del gestionale
+
+- `gestionale.losfiziodro.it` apre il gestionale (vedi `src/proxy.ts`). Serve il dominio aggiunto al progetto Vercel
+  e il record CNAME `gestionale` su Cloudflare (solo DNS).
+- Supabase → Authentication → URL Configuration: Redirect URL `https://gestionale.losfiziodro.it/**`.
+- Passkey: Supabase → Authentication → Passkeys, attiva con RP ID `losfiziodro.it` e origini
+  `https://gestionale.losfiziodro.it`, `https://www.losfiziodro.it`. Non cambiare l'RP ID: le passkey create smetterebbero di funzionare.
+- Verifica in due passaggi (app TOTP): si attiva da Impostazioni. Per chi l'ha attivata, il database accetta
+  modifiche solo dopo il codice (`mfa_ok()` in `supabase/schema.sql`).
+- Qualcuno resta fuori (telefono perso): SQL Editor →
+  `delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'email');`
+
 ## Schede dei partner
 
 Le attività amiche possono modificare la propria scheda della pagina Partner da `/gestionale`, con un accesso

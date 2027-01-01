@@ -22,6 +22,31 @@ function notFound(request: NextRequest) {
   return NextResponse.redirect(new URL("/404", request.url), 307);
 }
 
+/** Indirizzi del sottodominio del gestionale e pagine a cui corrispondono. */
+const ADMIN_PAGES: Record<string, string> = {
+  "/": "/gestionale",
+  "/password": "/gestionale/password",
+  "/demo": "/gestionale/demo",
+};
+
+function adminHost(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const url = request.nextUrl.clone();
+  if (pathname in ADMIN_PAGES) {
+    url.pathname = ADMIN_PAGES[pathname];
+    return NextResponse.rewrite(url);
+  }
+  // "/gestionale/…" → indirizzo corto
+  const short = Object.keys(ADMIN_PAGES).find((k) => ADMIN_PAGES[k] === pathname);
+  if (short) {
+    url.pathname = short;
+    return NextResponse.redirect(url, 307);
+  }
+  if (SITE_FILES.has(pathname) || PUBLIC_DIRS.some((d) => pathname.startsWith(d))) return;
+  // Tutto il resto è del sito principale
+  return NextResponse.redirect(new URL(pathname, "https://www.losfiziodro.it"), 307);
+}
+
 /**
  * - Indirizzi inesistenti (con o senza estensione) → pagina /404.
  * - Indirizzi senza lingua (es. "/" o "/menu") → lingua scelta in precedenza (cookie),
@@ -29,6 +54,8 @@ function notFound(request: NextRequest) {
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // gestionale.losfiziodro.it apre direttamente il gestionale
+  if (request.headers.get("host")?.startsWith("gestionale.")) return adminHost(request);
   if (pathname === "/404") return;
   // Pagina riservata al titolare (senza lingua, non indicizzata)
   if (["/gestionale", "/gestionale/password", "/gestionale/demo"].includes(pathname)) return;

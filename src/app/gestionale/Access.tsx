@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { LogIn } from "lucide-react";
+import { Fingerprint, LogIn } from "lucide-react";
 import { liveFromRows, type LiveData, type LiveRows } from "@/data/live";
 import type { PartnerRow } from "@/data/partner-cards";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { Button } from "@/components/ui/Button";
 import { Box } from "./Box";
+import { CodeStep } from "./CodeStep";
 import styles from "./Gestione.module.scss";
 
 const signOut = () => void supabaseBrowser().auth.signOut();
@@ -30,8 +31,26 @@ export function Access({ children }: { children: (session: Signed, email: string
     return () => data.subscription.unsubscribe();
   }, []);
 
+  // Con la verifica in due passaggi attiva, dopo password o passkey serve il codice
+  const [level, setLevel] = useState<{ user: string; needsCode: boolean } | null>(null);
+  useEffect(() => {
+    if (!session) return;
+    let current = true;
+    supabaseBrowser()
+      .auth.mfa.getAuthenticatorAssuranceLevel()
+      .then(({ data }) => {
+        const needsCode = data?.nextLevel === "aal2" && data.currentLevel !== "aal2";
+        if (current) setLevel({ user: session.user.id, needsCode });
+      });
+    return () => {
+      current = false;
+    };
+  }, [session]);
+
   if (session === undefined) return <Box title="Un attimo…">{null}</Box>;
   if (!session) return <Login />;
+  if (level?.user !== session.user.id) return <Box title="Un attimo…">{null}</Box>;
+  if (level.needsCode) return <CodeStep />;
   if (recovery) return <NewPassword onDone={() => setRecovery(false)} />;
   return (
     <Loader key={session.user.id} email={session.user.email ?? ""}>
@@ -65,6 +84,18 @@ function Login() {
     }
   }
 
+  async function passkey() {
+    setBusy(true);
+    setMessage(null);
+    const { error } = await supabaseBrowser().auth.signInWithPasskey();
+    setBusy(false);
+    if (error)
+      setMessage({
+        kind: "error",
+        text: "Accesso con passkey non riuscito. Entra con la password e aggiungine una dalle Impostazioni.",
+      });
+  }
+
   return (
     <Box title="Gestione del sito">
       <form onSubmit={submit} className={styles.loginForm}>
@@ -95,6 +126,9 @@ function Login() {
         )}
         <Button type="submit" icon={<LogIn />} disabled={busy}>
           Entra
+        </Button>
+        <Button type="button" variant="secondary" icon={<Fingerprint />} onClick={passkey} disabled={busy}>
+          Entra con passkey
         </Button>
         <Link href="/gestionale/password" className={styles.linkBtn}>
           Password dimenticata?
